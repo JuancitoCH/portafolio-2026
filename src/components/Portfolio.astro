@@ -48,7 +48,6 @@ const year = new Date().getFullYear();
     </section>
 
     <section class="chapter" id="horas" data-bg="#0b1020" data-fg="#dfe8f5">
-      <p class="label">{c.ch1.label}</p>
       <h2 class="display">{c.ch1.title[0]}<span class="accent">{c.ch1.title[1]}</span>{c.ch1.title[2]}</h2>
       <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> {c.ch1.unit}</small></div>
       <p class="lead">{c.ch1.lead}</p>
@@ -71,20 +70,18 @@ const year = new Date().getFullYear();
     </section>
 
     <section class="chapter" id="nube" data-bg="#070b14" data-fg="#dfe8f5">
-      <p class="label">{c.ch2.label}</p>
       <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
       <p class="lead">{c.ch2.lead}</p>
       <div class="cloud-wrap"><svg class="cloud" viewBox="0 0 960 420" role="img" aria-label={c.ch2.aria}>
         {wires.map((d) => <path class="wire" d={d} />)}
         {wires.map((d) => <path class="pulse" d={d} />)}
         {nodes.map((n) => (
-          <g class="node"><rect x={n.x} y={n.y} width="160" height="56" rx="12" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
+          <g class="node"><rect x={n.x} y={n.y} width="160" height="56" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
         ))}
       </svg></div>
     </section>
 
     <section class="chapter" id="ia" data-bg="#0b1020" data-fg="#dfe8f5">
-      <p class="label">{c.ch3.label}</p>
       <div class="pair">
         <div>
           <h2 class="display">{c.ch3.title[0]}<span class="accent">{c.ch3.title[1]}</span>{c.ch3.title[2]}</h2>
@@ -95,7 +92,6 @@ const year = new Date().getFullYear();
     </section>
 
     <section class="chapter" id="proyectos" data-bg="#070b14" data-fg="#dfe8f5">
-      <p class="label">{c.projects.label}</p>
       <h2 class="display">{c.projects.title[0]}<span class="accent">{c.projects.title[1]}</span>{c.projects.title[2]}</h2>
       <p class="lead">{c.projects.lead}</p>
       <div class="projects-grid">
@@ -119,7 +115,6 @@ const year = new Date().getFullYear();
     <section class="chapter trail" id="trayectoria" data-bg="#140f0a" data-fg="#dfe8f5">
       <div class="trail-track">
         <div class="trail-title">
-          <p class="label">{c.trail.label}</p>
           <h2 class="display">{c.trail.title[0]}<br />{c.trail.title[1]}</h2>
         </div>
         {c.trail.items.map((t) => (
@@ -145,7 +140,6 @@ const year = new Date().getFullYear();
     </section>
 
     <section class="chapter contact" id="contacto" data-bg="#0b1020" data-fg="#dfe8f5">
-      <p class="label">{c.contact.label}</p>
       <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
       <div class="links">
         <a href={`mailto:${profile.email}`}>{c.contact.email}</a>
