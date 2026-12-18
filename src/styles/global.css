@@ -246,6 +246,11 @@ html[data-theme='light'] .school { --c: color-mix(in srgb, var(--c0) 45%, #000);
   color: var(--mist); cursor: pointer; padding: 0.2rem 0;
   transition: color 0.3s, text-shadow 0.3s;
 }
+/* touch: WCAG 2.2 target size (24px minimum), comfortable 40px */
+@media (pointer: coarse) {
+  .rune, .school-btn { min-height: 2.5rem; display: inline-flex; align-items: center; }
+  .school ul { gap: 0.1rem 0.9rem; }
+}
 .rune::before { content: '[ '; opacity: 0.6; }
 .rune::after { content: ' ]'; opacity: 0.6; }
 .rune small { font-size: 0.7em; opacity: 0.8; }
