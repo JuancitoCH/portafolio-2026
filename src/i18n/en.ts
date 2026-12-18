@@ -132,7 +132,12 @@ export const en: Copy = {
       },
     ],
   },
-  stack: { label: '06 · Tools' },
+  stack: {
+    label: 'Tools',
+    all: 'All',
+    filterAria: 'Filter tools by category',
+    groups: { lang: 'Languages', cloud: 'Cloud and infra', data: 'Data', web: 'Web', ai: 'AI and method' },
+  },
   contact: {
     label: '07 · Let’s talk',
     title: ['If something can be ', 'automated', ', let’s do it.'],

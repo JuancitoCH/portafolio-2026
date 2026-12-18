@@ -7,11 +7,16 @@ export const profile = {
   cvPdf: 'cv/Juan-Ignacio-Saleme-CV.pdf',
 };
 
-export const stack = [
-  'TypeScript', 'Node.js', 'Python', 'AWS', 'Lambda', 'DynamoDB', 'EventBridge', 'SQS', 'SNS',
-  'CloudFormation', 'Docker', 'PostgreSQL', 'MongoDB', 'React', 'Next.js', 'Astro', 'Linux',
-  'Claude Code', 'Cursor', 'Augment', 'Spec-driven development',
-];
+export const stackGroups = {
+  lang: ['TypeScript', 'Node.js', 'Python'],
+  cloud: ['AWS', 'Lambda', 'DynamoDB', 'EventBridge', 'SQS', 'SNS', 'CloudFormation', 'Docker', 'Linux'],
+  data: ['PostgreSQL', 'MongoDB'],
+  web: ['React', 'Next.js', 'Astro'],
+  ai: ['Claude Code', 'Cursor', 'Augment', 'Spec-driven development'],
+} as const;
+export type StackGroup = keyof typeof stackGroups;
+
+export const stack = Object.values(stackGroups).flat();
 
 export const wires = [
   'M200 100 H300',

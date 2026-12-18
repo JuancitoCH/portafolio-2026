@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import { profile, stack, wires, nodes } from '../data/cv';
+import { profile, stackGroups, wires, nodes } from '../data/cv';
+import type { StackGroup } from '../data/cv';
 import type { Copy } from '../i18n/es';
 
 interface Props { c: Copy }
@@ -131,12 +132,18 @@ const year = new Date().getFullYear();
     </section>
 
     <section class="chapter" id="stack" data-bg="#070b14" data-fg="#dfe8f5">
-      <p class="label">{c.stack.label}</p>
-      <div class="marquee" aria-label={stack.join(', ')}>
-        <div class="marquee-track" aria-hidden="true">
-          {[...stack, ...stack].map((s) => <span>{s}</span>)}
-        </div>
+      <h2 class="display">{c.stack.label}</h2>
+      <div class="inv-filters" role="group" aria-label={c.stack.filterAria}>
+        <button type="button" class="inv-filter" data-group="all" aria-pressed="true">{c.stack.all}</button>
+        {(Object.keys(stackGroups) as StackGroup[]).map((g) => (
+          <button type="button" class="inv-filter" data-group={g} aria-pressed="false">{c.stack.groups[g]}</button>
+        ))}
       </div>
+      <ul class="inventory">
+        {(Object.keys(stackGroups) as StackGroup[]).flatMap((g) =>
+          stackGroups[g].map((s) => <li class="tool" data-group={g}><span aria-hidden="true">[ </span>{s}<span aria-hidden="true"> ]</span></li>),
+        )}
+      </ul>
     </section>
 
     <section class="chapter contact" id="contacto" data-bg="#0b1020" data-fg="#dfe8f5">
@@ -153,5 +160,6 @@ const year = new Date().getFullYear();
 
   <script>
     import '../scripts/motion';
+    import '../scripts/inventory';
   </script>
 </Base>

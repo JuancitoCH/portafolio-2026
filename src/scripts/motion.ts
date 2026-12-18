@@ -133,10 +133,11 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     });
   }
 
-  // ---- Capítulo 5: marquesina ligada al scroll ----
-  gsap.to('.marquee-track', {
-    xPercent: -50, ease: 'none',
-    scrollTrigger: { trigger: '#stack', start: 'top bottom', end: 'bottom top', scrub: 1 },
+  // ---- Herramientas: inventario que entra con el scroll ----
+  // The list itself animates; individual tools keep their CSS opacity for the filter dimming.
+  gsap.from('.inventory', {
+    autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out',
+    scrollTrigger: { trigger: '.inventory', start: 'top 85%' },
   });
 
   // ---- Titulares: aparecen al entrar ----

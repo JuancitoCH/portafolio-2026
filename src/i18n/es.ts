@@ -131,7 +131,12 @@ export const es = {
       },
     ],
   },
-  stack: { label: '06 · Herramientas' },
+  stack: {
+    label: 'Herramientas',
+    all: 'Todo',
+    filterAria: 'Filtrar herramientas por categoría',
+    groups: { lang: 'Lenguajes', cloud: 'Nube e infra', data: 'Datos', web: 'Web', ai: 'IA y método' },
+  },
   contact: {
     label: '07 · Hablemos',
     title: ['Si algo se puede ', 'automatizar', ', lo hacemos.'],
