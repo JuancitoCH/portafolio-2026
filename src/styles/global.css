@@ -180,18 +180,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6); animation: ping 2.4s infinite; }
 @keyframes ping { 70% { box-shadow: 0 0 0 9px rgb(61 220 132 / 0); } 100% { box-shadow: 0 0 0 0 rgb(61 220 132 / 0); } }
 .topbar nav { display: flex; align-items: center; gap: 0.5rem; }
-.btn {
-  padding: 0.5rem 0.9rem; border: 1px solid currentColor; border-radius: 2px;
-  font-family: var(--mono); text-decoration: none; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; white-space: nowrap;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
-}
-.btn:not(.ghost) { background: var(--lantern); border-color: var(--lantern); color: var(--lantern-ink); }
-.btn:hover { background: var(--moon); border-color: var(--moon); color: var(--night); }
 .lang { font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-decoration: none; padding: 0.5rem; }
 .lang:hover { color: var(--lantern); }
 @media (min-width: 820px) { .status { display: flex; } }
 @media (max-width: 520px) { .btn.ghost:not(.theme-btn) { display: none; } }
-.theme-btn { cursor: pointer; background: none; color: inherit; }
 
 /* ---------- Resumen en 20 segundos ---------- */
 .snapshot { min-height: 0; padding-top: 12vh; padding-bottom: 12vh; }
@@ -244,17 +236,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .sigil-status b { color: var(--moon); font-weight: 500; }
 .sigil-done { display: none; color: var(--lantern); margin-left: 0.6rem; }
 .sigil-status[data-done] .sigil-done { display: inline; }
-.grim-all, .school-btn {
-  font: 500 0.72rem var(--mono); letter-spacing: 0.06em; background: none; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 2px; padding: 0.45rem 0.8rem; color: var(--mist);
-  transition: color 0.25s, border-color 0.25s, background 0.25s;
-}
-.grim-all:hover { color: var(--moon); border-color: var(--mist); }
 html[data-theme='light'] .rune[aria-pressed='true'] { text-shadow: none; }
 .school { --c: var(--c0); margin-bottom: 1.8rem; }
 html[data-theme='light'] .school { --c: color-mix(in srgb, var(--c0) 45%, #000); }
-.school-btn { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; }
-.school-btn:hover { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: var(--c); }
+.school-btn { color: var(--c); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; }
 .school ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.9rem; }
 .rune {
   font: 500 clamp(0.85rem, 1.5vw, 1.05rem) var(--mono); letter-spacing: -0.02em; background: none; border: 0;
@@ -272,13 +257,39 @@ html[data-theme='light'] .school { --c: color-mix(in srgb, var(--c0) 45%, #000);
 
 .contact { min-height: 80vh; display: grid; align-content: center; }
 .contact .links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
-.contact a {
-  padding: 0.85rem 1.4rem; border: 1px solid currentColor; border-radius: 2px; text-decoration: none;
-  font-family: var(--mono); font-size: 0.85rem; font-weight: 500;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
-}
-.contact a:hover { background: var(--lantern); border-color: var(--lantern); color: var(--lantern-ink); }
 footer { padding: 2rem var(--pad) 3rem; color: var(--mist); font-family: var(--mono); font-size: 0.75rem; }
+
+/* ---------- ASCII buttons: one family for every control ----------
+   A label framed by brackets; on hover the frame turns into arrows. Mono keeps both states the same width. */
+.btn, .grim-all, .school-btn, .contact a {
+  display: inline-flex; align-items: center; white-space: pre; cursor: pointer;
+  font-family: var(--mono); font-weight: 500; letter-spacing: 0.02em; text-decoration: none;
+  background: none; border: 0; border-radius: 0; padding: 0.45rem 0.25rem; color: var(--moon);
+  transition: color 0.2s, background 0.2s, text-shadow 0.2s;
+}
+.btn::before, .grim-all::before, .school-btn::before, .contact a::before { content: '[ '; color: var(--mist); transition: color 0.2s; }
+.btn::after, .grim-all::after, .school-btn::after, .contact a::after { content: ' ]'; color: var(--mist); transition: color 0.2s; }
+.btn:hover::before, .grim-all:hover::before, .school-btn:hover::before, .contact a:hover::before,
+.btn:focus-visible::before, .grim-all:focus-visible::before, .school-btn:focus-visible::before, .contact a:focus-visible::before { content: '[>'; }
+.btn:hover::after, .grim-all:hover::after, .school-btn:hover::after, .contact a:hover::after,
+.btn:focus-visible::after, .grim-all:focus-visible::after, .school-btn:focus-visible::after, .contact a:focus-visible::after { content: '<]'; }
+.btn:hover, .grim-all:hover, .contact a:hover { color: var(--lantern); }
+.btn:hover::before, .btn:hover::after, .grim-all:hover::before, .grim-all:hover::after,
+.school-btn:hover::before, .school-btn:hover::after, .contact a:hover::before, .contact a:hover::after { color: currentColor; }
+.btn:active, .grim-all:active, .school-btn:active, .contact a:active { transform: translateY(1px); }
+
+.btn { font-size: 0.75rem; }
+.grim-all { font-size: 0.72rem; }
+/* Primary actions carry the lantern color and a faint glow of fill */
+.btn:not(.ghost), .contact a:first-child { color: var(--lantern); background: color-mix(in srgb, var(--lantern) 12%, transparent); }
+.btn:not(.ghost)::before, .btn:not(.ghost)::after, .contact a:first-child::before, .contact a:first-child::after { color: var(--lantern); }
+.btn:not(.ghost):hover, .contact a:first-child:hover { background: color-mix(in srgb, var(--lantern) 22%, transparent); text-shadow: 0 0 0.9em color-mix(in srgb, var(--lantern) 50%, transparent); }
+.school-btn:hover { color: var(--c); text-shadow: 0 0 0.9em color-mix(in srgb, var(--c) 45%, transparent); }
+.school-btn:hover::before, .school-btn:hover::after { color: var(--c); }
+html[data-theme='light'] .btn:hover, html[data-theme='light'] .contact a:hover, html[data-theme='light'] .school-btn:hover { text-shadow: none; }
+
+.contact .links { gap: 0.6rem 1.6rem; }
+.contact a { font-size: clamp(0.95rem, 2vw, 1.2rem); padding: 0.7rem 0.4rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .hint::after { animation: none; }
