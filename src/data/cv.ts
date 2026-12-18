@@ -7,14 +7,31 @@ export const profile = {
   cvPdf: 'cv/Juan-Ignacio-Saleme-CV.pdf',
 };
 
+// Source: Skills section of contexto/cv-*.md (plus Astro, used to build this site).
 export const stackGroups = {
-  lang: ['TypeScript', 'Node.js', 'Python'],
-  cloud: ['AWS', 'Lambda', 'DynamoDB', 'EventBridge', 'SQS', 'SNS', 'CloudFormation', 'Docker', 'Linux'],
-  data: ['PostgreSQL', 'MongoDB'],
-  web: ['React', 'Next.js', 'Astro'],
-  ai: ['Claude Code', 'Cursor', 'Augment', 'Spec-driven development'],
+  lang: ['TypeScript', 'JavaScript', 'Node.js', 'Python', 'SQL', 'Go', 'Rust'],
+  web: ['REST', 'GraphQL', 'Express', 'Flask', 'Next.js', 'React', 'Vite', 'Astro'],
+  cloud: ['AWS', 'Lambda', 'API Gateway', 'EventBridge', 'SQS', 'SNS', 'S3', 'EC2', 'CloudFormation', 'Google Cloud', 'Vercel', 'Docker', 'Linux'],
+  data: ['PostgreSQL', 'MongoDB', 'DynamoDB', 'SQLite', 'Mongoose', 'Prisma'],
+  arch: ['Microservices', 'Event-driven', 'Serverless', 'DDD', 'Clean Architecture'],
+  ai: ['Claude Code', 'Cursor', 'Augment', 'OpenCode', 'ChatGPT', 'Gemini', 'Lovable', 'Spec-driven development', 'Context engineering'],
+  tools: ['Zoho CRM', 'NetSuite', 'Jira', 'Slack', 'Notion', 'Obsidian', 'Figma'],
 } as const;
 export type StackGroup = keyof typeof stackGroups;
+
+/** One color per school of magic. Amber stays reserved for AI, the site's thesis. */
+export const stackColors: Record<StackGroup, string> = {
+  lang: '79,227,193',
+  web: '110,199,255',
+  cloud: '138,164,255',
+  data: '192,139,255',
+  arch: '255,127,166',
+  ai: '255,180,84',
+  tools: '196,242,90',
+};
+
+/** The CV lists these as basic; the site must not overstate them. */
+export const stackBasic: readonly string[] = ['Rust'];
 
 export const stack = Object.values(stackGroups).flat();
 

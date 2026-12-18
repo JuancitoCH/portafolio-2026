@@ -5,6 +5,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { createAsciiField } from './ascii-field';
 import { createLantern } from './lantern';
+import { createSigil } from './sigil';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, SplitText);
 
@@ -133,11 +134,18 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     });
   }
 
-  // ---- Herramientas: inventario que entra con el scroll ----
-  // The list itself animates; individual tools keep their CSS opacity for the filter dimming.
-  gsap.from('.inventory', {
-    autoAlpha: 0, y: 24, duration: 0.8, ease: 'power3.out',
-    scrollTrigger: { trigger: '.inventory', start: 'top 85%' },
+  // ---- Herramientas: el círculo se arma con el scroll y las escuelas entran una a una ----
+  const sigilCanvas = document.querySelector<HTMLCanvasElement>('.sigil');
+  const sigilState = { assemble: 0 };
+  const sigil = sigilCanvas ? createSigil(sigilCanvas, sigilState, true) : null;
+  sigil?.start();
+  gsap.to(sigilState, {
+    assemble: 1, ease: 'none',
+    scrollTrigger: { trigger: '.grim', start: 'top 88%', end: 'top 30%', scrub: 0.6 },
+  });
+  gsap.from('.school', {
+    autoAlpha: 0, y: 30, stagger: 0.12, duration: 0.8, ease: 'power3.out',
+    scrollTrigger: { trigger: '.runes', start: 'top 85%' },
   });
 
   // ---- Titulares: aparecen al entrar ----
@@ -148,6 +156,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   return () => {
     stopLantern();
     world?.destroy();
+    sigil?.destroy();
     gsap.ticker.remove(tick);
     lenis.destroy();
     split.revert();
@@ -160,5 +169,10 @@ mm.add('(prefers-reduced-motion: reduce)', () => {
   if (!canvas) return;
   const world = createAsciiField(canvas, { progress: 1 });
   world.renderOnce();
-  return () => world.destroy();
+  const sigilCanvas = document.querySelector<HTMLCanvasElement>('.sigil');
+  const sigil = sigilCanvas ? createSigil(sigilCanvas, { assemble: 1 }, false) : null;
+  return () => {
+    world.destroy();
+    sigil?.destroy();
+  };
 });

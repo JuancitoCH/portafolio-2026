@@ -212,23 +212,38 @@ a { color: inherit; text-underline-offset: 4px; }
 .project .links a:hover { color: var(--lantern); }
 
 /* Stack + contacto */
-.inv-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
-.inv-filter {
-  font: 500 0.75rem var(--mono); letter-spacing: 0.04em; color: var(--mist); background: none;
-  border: 1px solid var(--line); border-radius: 2px; padding: 0.5rem 0.9rem; cursor: pointer;
+/* Grimoire: a circle of runes, one ring per school of magic */
+.grim { display: grid; grid-template-columns: minmax(0, 30rem) 1fr; gap: 3rem 4rem; align-items: start; margin-top: 3rem; max-width: 80rem; }
+.sigil-wrap { position: sticky; top: 5.5rem; display: grid; gap: 0.6rem; justify-items: start; }
+.sigil { width: 100%; aspect-ratio: 1; display: block; }
+.sigil-name { font: 500 0.85rem var(--mono); color: var(--moon); min-height: 1.3em; }
+.sigil-status { font: 500 0.8rem var(--mono); color: var(--mist); }
+.sigil-status b { color: var(--moon); font-weight: 500; }
+.sigil-done { display: none; color: var(--lantern); margin-left: 0.6rem; }
+.sigil-status[data-done] .sigil-done { display: inline; }
+.grim-all, .school-btn {
+  font: 500 0.72rem var(--mono); letter-spacing: 0.06em; background: none; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 2px; padding: 0.45rem 0.8rem; color: var(--mist);
   transition: color 0.25s, border-color 0.25s, background 0.25s;
 }
-.inv-filter:hover { color: var(--moon); border-color: var(--mist); }
-.inv-filter[aria-pressed='true'] { background: var(--lantern); border-color: var(--lantern); color: var(--lantern-ink); }
-.inventory { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-top: 3rem; max-width: 62rem; }
-.tool {
-  font-family: var(--mono); font-size: clamp(1rem, 2.2vw, 1.6rem); letter-spacing: -0.03em; color: var(--moon);
-  transition: color 0.3s, opacity 0.3s, text-shadow 0.3s; cursor: default;
+.grim-all:hover { color: var(--moon); border-color: var(--mist); }
+.school { margin-bottom: 1.8rem; }
+.school-btn { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; }
+.school-btn:hover { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: var(--c); }
+.school ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.9rem; }
+.rune {
+  font: 500 clamp(0.85rem, 1.5vw, 1.05rem) var(--mono); letter-spacing: -0.02em; background: none; border: 0;
+  color: var(--mist); cursor: pointer; padding: 0.2rem 0;
+  transition: color 0.3s, text-shadow 0.3s;
 }
-.tool span { color: var(--mist); transition: color 0.3s; }
-.tool:hover { color: var(--lantern); text-shadow: 0 0 0.8em rgb(255 180 84 / 0.45); }
-.tool:hover span { color: var(--lantern); }
-.tool.dim { opacity: 0.3; }
+.rune::before { content: '[ '; opacity: 0.6; }
+.rune::after { content: ' ]'; opacity: 0.6; }
+.rune small { font-size: 0.7em; opacity: 0.8; }
+.rune:hover, .rune.hot { color: var(--moon); }
+.rune[aria-pressed='true'] { color: var(--c); text-shadow: 0 0 0.9em color-mix(in srgb, var(--c) 55%, transparent); }
+.rune[aria-pressed='true']::before { content: '{ '; opacity: 1; }
+.rune[aria-pressed='true']::after { content: ' }'; opacity: 1; }
+@media (max-width: 860px) { .grim { grid-template-columns: 1fr; } .sigil-wrap { position: static; max-width: 30rem; } }
 
 .contact { min-height: 80vh; display: grid; align-content: center; }
 .contact .links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }

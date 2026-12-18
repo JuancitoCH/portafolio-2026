@@ -134,9 +134,14 @@ export const en: Copy = {
   },
   stack: {
     label: 'Tools',
-    all: 'All',
-    filterAria: 'Filter tools by category',
-    groups: { lang: 'Languages', cloud: 'Cloud and infra', data: 'Data', web: 'Web', ai: 'AI and method' },
+    lead: 'Every rune is a tool I really use. Tap one to awaken it, or tap the circle.',
+    awake: 'awakened',
+    done: 'Circle complete.',
+    wakeAll: 'Awaken all',
+    reset: 'Extinguish all',
+    wakeSchool: 'Awaken school:',
+    basic: '(basic)',
+    groups: { lang: 'Languages', web: 'Backend and web', cloud: 'Cloud and infra', data: 'Data', arch: 'Architecture', ai: 'AI and method', tools: 'Integrations' },
   },
   contact: {
     label: '07 · Let’s talk',

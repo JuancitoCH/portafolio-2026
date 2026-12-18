@@ -133,9 +133,14 @@ export const es = {
   },
   stack: {
     label: 'Herramientas',
-    all: 'Todo',
-    filterAria: 'Filtrar herramientas por categoría',
-    groups: { lang: 'Lenguajes', cloud: 'Nube e infra', data: 'Datos', web: 'Web', ai: 'IA y método' },
+    lead: 'Cada runa es una herramienta que uso de verdad. Tocá una para despertarla, o tocá el círculo.',
+    awake: 'despertadas',
+    done: 'Círculo completo.',
+    wakeAll: 'Despertar todas',
+    reset: 'Apagar todas',
+    wakeSchool: 'Despertar escuela:',
+    basic: '(básico)',
+    groups: { lang: 'Lenguajes', web: 'Backend y web', cloud: 'Nube e infra', data: 'Datos', arch: 'Arquitectura', ai: 'IA y método', tools: 'Integraciones' },
   },
   contact: {
     label: '07 · Hablemos',

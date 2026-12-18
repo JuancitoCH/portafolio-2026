@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { profile, stackGroups, wires, nodes } from '../data/cv';
+import { profile, stackGroups, stackColors, stackBasic, wires, nodes } from '../data/cv';
 import type { StackGroup } from '../data/cv';
 import type { Copy } from '../i18n/es';
 
@@ -9,6 +9,8 @@ const { c } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cvHref = `${base}/${profile.cvPdf}`;
 const year = new Date().getFullYear();
+const groupKeys = Object.keys(stackGroups) as StackGroup[];
+const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
 ---
 
 <Base title={c.meta.title} description={c.meta.description} lang={c.lang as 'es' | 'en'} altHref={c.hrefs.alt}>
@@ -131,19 +133,29 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter" id="stack" data-bg="#070b14" data-fg="#dfe8f5">
+    <section class="chapter grimoire" id="stack" data-bg="#070b14" data-fg="#dfe8f5">
       <h2 class="display">{c.stack.label}</h2>
-      <div class="inv-filters" role="group" aria-label={c.stack.filterAria}>
-        <button type="button" class="inv-filter" data-group="all" aria-pressed="true">{c.stack.all}</button>
-        {(Object.keys(stackGroups) as StackGroup[]).map((g) => (
-          <button type="button" class="inv-filter" data-group={g} aria-pressed="false">{c.stack.groups[g]}</button>
-        ))}
+      <p class="lead">{c.stack.lead}</p>
+      <div class="grim">
+        <div class="sigil-wrap">
+          <canvas class="sigil" aria-hidden="true"></canvas>
+          <p class="sigil-name" aria-hidden="true"></p>
+          <p class="sigil-status" aria-live="polite"><b>0</b> / {totalTools} {c.stack.awake} <span class="sigil-done">{c.stack.done}</span></p>
+          <button type="button" class="grim-all" data-on={c.stack.wakeAll} data-off={c.stack.reset}>{c.stack.wakeAll}</button>
+        </div>
+        <div class="runes">
+          {groupKeys.map((g) => (
+            <section class="school" data-rgb={stackColors[g]} style={`--c: rgb(${stackColors[g]})`}>
+              <h3><button type="button" class="school-btn" aria-label={`${c.stack.wakeSchool} ${c.stack.groups[g]}`}>{c.stack.groups[g]}</button></h3>
+              <ul>
+                {stackGroups[g].map((name) => (
+                  <li><button type="button" class="rune" aria-pressed="false" data-name={name}>{name}{stackBasic.includes(name) && <small> {c.stack.basic}</small>}</button></li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </div>
-      <ul class="inventory">
-        {(Object.keys(stackGroups) as StackGroup[]).flatMap((g) =>
-          stackGroups[g].map((s) => <li class="tool" data-group={g}><span aria-hidden="true">[ </span>{s}<span aria-hidden="true"> ]</span></li>),
-        )}
-      </ul>
     </section>
 
     <section class="chapter contact" id="contacto" data-bg="#0b1020" data-fg="#dfe8f5">
