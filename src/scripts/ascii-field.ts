@@ -15,6 +15,8 @@ const palette = (from: RGB, to: RGB) =>
 
 // Night: cool moonlight, warm amber where the lantern reaches. Day: ink on paper, with a burnt-orange sun.
 const COOL = { dark: palette([34, 52, 82], [223, 232, 245]), light: palette([214, 212, 204], [24, 32, 60]) };
+// Lit stars get their own cold cyan so a tap clearly reads as "on" (amber stays the lantern's color).
+const STAR = palette([30, 110, 140], [190, 248, 255]);
 const WARM = { dark: palette([122, 84, 34], [255, 196, 118]), light: palette([232, 196, 140], [160, 64, 4]) };
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -26,6 +28,32 @@ const hash = (x: number, y: number) => {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+};
+// Day clouds: soft blobs drifting right and wrapping around. [y, scale, speed, offset]
+const CLOUDS: Array<[number, number, number, number]> = [
+  [0.1, 1, 0.006, 0.1],
+  [0.24, 1.25, 0.004, 0.55],
+  [0.4, 0.9, 0.0075, 0.85],
+  [0.17, 0.7, 0.0095, 1.1],
+];
+const BLOBS: Array<[number, number, number, number]> = [
+  [0, 0, 0.09, 0.034],
+  [0.07, 0.01, 0.07, 0.028],
+  [-0.07, 0.012, 0.065, 0.026],
+  [0.02, -0.022, 0.05, 0.03],
+];
+const cloudAt = (nx: number, ny: number, time: number) => {
+  let d = 0;
+  for (const [cy, s, sp, off] of CLOUDS) {
+    const cx = ((off + time * sp) % 1.5) - 0.25;
+    for (const [bx, by, rx, ry] of BLOBS) {
+      const ex = (nx - cx - bx * s) / (rx * s);
+      const ey = (ny - cy - by * s) / (ry * s);
+      const k = 1 - (ex * ex + ey * ey);
+      if (k > d) d = k;
+    }
+  }
+  return d;
 };
 const ridgeAt = (nx: number, time: number) =>
   0.6 + 0.09 * Math.sin(nx * 5.2 + time * 0.22) + 0.045 * Math.sin(nx * 13.1 - time * 0.35) + 0.02 * Math.sin(nx * 31 + time * 0.6);
@@ -52,9 +80,9 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
 
   const pointer = { x: 0, y: 0, active: false };
   const lantern = { x: 0, y: 0, power: 0.55 };
-  const buckets: number[][] = Array.from({ length: STEPS * 2 }, () => []);
+  const buckets: number[][] = Array.from({ length: STEPS * 3 }, () => []);
   /** Stars the visitor lit, in the order they were lit (the constellation follows that order). */
-  const lit = new Map<string, { x: number; y: number }>();
+  const lit = new Map<string, { x: number; y: number; t0: number }>();
 
   const moon = () => ({ x: W * 0.78, y: H * 0.24, r: Math.min(W, H) * 0.09 });
 
@@ -85,9 +113,10 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
   const isStar = (x: number, y: number, time: number) =>
     x >= 0 && y >= 0 && x < cols && y < rows && hash(x, y) > 0.986 && ((y + 0.5) * ch) / H < ridgeAt(((x + 0.5) * cw) / W, time) - 0.02;
 
-  const push = (x: number, y: number, level: number, warm: boolean, g: number) => {
+  /** tone: 0 = cool ramp, 1 = warm ramp, 2 = lit-star cyan. */
+  const push = (x: number, y: number, level: number, tone: 0 | 1 | 2, g: number) => {
     if (x < 0 || y < 0 || x >= cols || y >= rows) return;
-    buckets[level + (warm ? STEPS : 0)]!.push(((y * cols + x) << 4) | g);
+    buckets[level + tone * STEPS]!.push(((y * cols + x) << 4) | g);
   };
 
   const draw = (now: number) => {
@@ -135,6 +164,10 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
 
         const dm = Math.hypot(px - moonX, py - moonY);
         const inMoon = dm < moonR;
+        if (light && ny < ridge && dm > moonR * 1.15) {
+          const cd = cloudAt(nx, ny, time);
+          if (cd > 0) v = Math.max(v, 0.2 + 0.3 * Math.min(1, cd * 1.8));
+        }
         if (inMoon) v = Math.max(v, 0.62 + 0.38 * (1 - dm / moonR));
         else if (dm < moonR * 2.4) {
           const t = 1 - (dm - moonR) / (moonR * 1.4);
@@ -154,30 +187,36 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
         if (g <= 0) continue;
         const level = Math.min(STEPS - 1, Math.floor(v * STEPS));
         // By day the moon becomes the sun, drawn in the warm ramp.
-        push(x, y, level, glow > 0.14 || (light && inMoon), g);
+        push(x, y, level, glow > 0.14 || (light && inMoon) ? 1 : 0, g);
       }
     }
 
-    // Lit stars: a bright core, a halo, and thin lines joining them in the order they were lit.
+    // Lit stars: a cyan core and halo, a flash right after the tap, and thin lines joining them in lit order.
     if (!light && lit.size) {
       const pts = [...lit.values()];
       for (let k = 1; k < pts.length; k++) {
-        const a = pts[k - 1]!;
-        const b = pts[k]!;
-        const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
-        for (let s = 1; s < n; s++) push(Math.round(a.x + ((b.x - a.x) * s) / n), Math.round(a.y + ((b.y - a.y) * s) / n), 3, true, 1);
+        const p0 = pts[k - 1]!;
+        const p1 = pts[k]!;
+        const n = Math.max(Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y));
+        for (let s = 1; s < n; s++) push(Math.round(p0.x + ((p1.x - p0.x) * s) / n), Math.round(p0.y + ((p1.y - p0.y) * s) / n), 3, 2, 1);
       }
       pts.forEach((p, k) => {
         const pulse = 0.5 + 0.5 * Math.sin(time * 2.2 + k * 1.7);
-        push(p.x, p.y, STEPS - 1, true, 9);
+        push(p.x, p.y, STEPS - 1, 2, 9);
         const halo = 4 + Math.round(pulse * 2);
-        push(p.x - 1, p.y, halo, true, 5);
-        push(p.x + 1, p.y, halo, true, 5);
-        push(p.x, p.y - 1, halo, true, 5);
-        push(p.x, p.y + 1, halo, true, 5);
+        push(p.x - 1, p.y, halo, 2, 5);
+        push(p.x + 1, p.y, halo, 2, 5);
+        push(p.x, p.y - 1, halo, 2, 5);
+        push(p.x, p.y + 1, halo, 2, 5);
         if (pulse > 0.6) {
-          push(p.x - 2, p.y, 3, true, 2);
-          push(p.x + 2, p.y, 3, true, 2);
+          push(p.x - 2, p.y, 3, 2, 2);
+          push(p.x + 2, p.y, 3, 2, 2);
+        }
+        // Tap feedback: a ring of sparks that fades in under a second.
+        const age = time - p.t0;
+        if (age < 0.9) {
+          const f = Math.max(2, Math.round((1 - age / 0.9) * (STEPS - 1)));
+          for (const [dx, dy] of [[-3, 0], [3, 0], [0, -2], [0, 2], [-2, -1], [2, -1], [-2, 1], [2, 1]] as const) push(p.x + dx, p.y + dy, f, 2, 6);
         }
       });
     }
@@ -185,7 +224,7 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     for (let i = 0; i < buckets.length; i++) {
       const list = buckets[i]!;
       if (!list.length) continue;
-      ctx.fillStyle = i < STEPS ? cool[i]! : warm[i - STEPS]!;
+      ctx.fillStyle = i < STEPS ? cool[i]! : i < STEPS * 2 ? warm[i - STEPS]! : STAR[i - STEPS * 2]!;
       for (const packed of list) {
         const cell = packed >> 4;
         const cy = (cell / cols) | 0;
@@ -245,7 +284,7 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     }
     const key = `${h.x},${h.y}`;
     if (lit.has(key)) lit.delete(key);
-    else lit.set(key, { x: h.x, y: h.y });
+    else lit.set(key, { x: h.x, y: h.y, t0: performance.now() / 1000 });
     redraw();
   };
   canvas.style.pointerEvents = 'auto';
