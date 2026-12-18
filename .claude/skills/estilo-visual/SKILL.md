@@ -1,23 +1,23 @@
 ---
 name: estilo-visual
-description: Reglas de estilo visual y movimiento del portafolio 2026 (paleta papel/tinta/bermellón, Fraunces + Inter, animaciones de scroll con GSAP). Usar al crear o modificar secciones, estilos o animaciones del sitio.
+description: Visual style and motion rules for the 2026 portfolio (night world drawn in text characters, Martian Mono + Inter, GSAP scroll animation). Use when creating or changing sections, styles or animations of the site.
 ---
 
-# Estilo visual — Portafolio 2026
+# Visual style: night world in characters
 
-## Paleta
-- Papel `#f3efe6` · Tinta `#0f0f10` · Bermellón (acento) `#ff4a2b` · Ocre `#d9a441` (capítulo cálido).
-- El fondo y el texto cambian por capítulo con `data-bg` / `data-fg` en cada `<section class="chapter">`; el motion los interpola en el `body`.
+Direction: the page is a night drawn only in text characters; the visitor carries the only light. Inspired by the spirit of text-rendered games (not a copy). See `PRODUCT.md` and the surface brief for the full contract.
 
-## Tipografía
-- Títulos: Fraunces (variable), tamaños fluidos con `clamp()`.
-- Texto: Inter. Etiquetas pequeñas en mayúsculas con `letter-spacing`.
+## Tokens (src/styles/global.css)
+- Ground `--night #070b14`, `--deep #0b1020`, `--ember #140f0a`; text `--moon #dfe8f5`, secondary `--mist #9fb0c8`.
+- One warm accent only: `--lantern #ffb454` (ink on it: `--lantern-ink`). No vermilion, no paper.
+- Display and data: Martian Mono (`--mono`). Reading text: Inter (`--sans`).
+- Frames are 1px lines (`--line`), radius 2px. No kickers, no section numbers.
 
-## Movimiento
-- Un movimiento principal por pantalla; el resto acompaña. Easing `power3.out` o `none` con `scrub`.
-- Todo dentro de `gsap.matchMedia('(prefers-reduced-motion: no-preference)')`.
-- Lenis para el scroll, conectado a `ScrollTrigger.update`.
-- El estado inicial oculto lo define JS, no CSS.
-
-## Contenido
-- Datos en `src/data/cv.ts`, verificados contra `contexto/cv-*.md`. Nunca inventar métricas.
+## Rules
+- The ASCII canvas (`.field`) is decorative and `aria-hidden`; all meaningful text is real DOM text.
+- Canvas cost stays bounded: 30 fps cap, paused off-screen or in a hidden tab, DPR capped.
+- Fine pointers get the lantern (`lantern.ts`); touch gets idle drift plus scroll progress.
+- All animation lives in `src/scripts/motion.ts` inside `gsap.matchMedia`. With `prefers-reduced-motion` the world renders as one static frame and content is complete.
+- Initial hidden state is set by JS, never CSS.
+- One h1, AA contrast, no phone number published.
+- Chapters below the hero still use the older layout; task 2 converts them to the glyph vocabulary.

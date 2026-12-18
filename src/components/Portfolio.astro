@@ -22,14 +22,10 @@ const year = new Date().getFullYear();
   </header>
 
   <main>
-    <section class="hero" id="top" data-bg="#f3efe6" data-fg="#0f0f10">
+    <section class="hero" id="top" data-bg="#070b14" data-fg="#dfe8f5">
       <div class="hero-pin">
-        <svg class="ink" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path class="stroke s1" d="M -40 650 C 200 780, 380 280, 640 420 S 920 790, 1080 470 S 1320 130, 1480 290" />
-          <path class="stroke s2" d="M -40 700 C 240 820, 420 340, 660 470 S 940 820, 1100 520 S 1340 180, 1480 340" />
-        </svg>
-        <p class="kicker label">{c.hero.kicker}</p>
-        <h1 class="name display">
+        <canvas class="field" aria-hidden="true"></canvas>
+        <h1 class="name display" aria-label={profile.name}>
           <span class="n1">Juan Ignacio</span>
           <span class="n2">Saleme</span>
         </h1>
@@ -39,7 +35,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter snapshot" id="resumen" data-bg="#f3efe6" data-fg="#0f0f10" aria-labelledby="snap-title">
+    <section class="chapter snapshot" id="resumen" data-bg="#070b14" data-fg="#dfe8f5" aria-labelledby="snap-title">
       <p class="label" id="snap-title">{c.snapshot.label}</p>
       <dl class="facts">
         {c.snapshot.items.map((i) => (
@@ -51,7 +47,7 @@ const year = new Date().getFullYear();
       </dl>
     </section>
 
-    <section class="chapter" id="horas" data-bg="#0f0f10" data-fg="#f3efe6">
+    <section class="chapter" id="horas" data-bg="#0b1020" data-fg="#dfe8f5">
       <p class="label">{c.ch1.label}</p>
       <h2 class="display">{c.ch1.title[0]}<span class="accent">{c.ch1.title[1]}</span>{c.ch1.title[2]}</h2>
       <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> {c.ch1.unit}</small></div>
@@ -74,7 +70,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter" id="nube" data-bg="#f3efe6" data-fg="#0f0f10">
+    <section class="chapter" id="nube" data-bg="#070b14" data-fg="#dfe8f5">
       <p class="label">{c.ch2.label}</p>
       <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
       <p class="lead">{c.ch2.lead}</p>
@@ -87,7 +83,7 @@ const year = new Date().getFullYear();
       </svg></div>
     </section>
 
-    <section class="chapter" id="ia" data-bg="#0f0f10" data-fg="#f3efe6">
+    <section class="chapter" id="ia" data-bg="#0b1020" data-fg="#dfe8f5">
       <p class="label">{c.ch3.label}</p>
       <div class="pair">
         <div>
@@ -98,7 +94,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter" id="proyectos" data-bg="#f3efe6" data-fg="#0f0f10">
+    <section class="chapter" id="proyectos" data-bg="#070b14" data-fg="#dfe8f5">
       <p class="label">{c.projects.label}</p>
       <h2 class="display">{c.projects.title[0]}<span class="accent">{c.projects.title[1]}</span>{c.projects.title[2]}</h2>
       <p class="lead">{c.projects.lead}</p>
@@ -120,7 +116,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter trail" id="trayectoria" data-bg="#d9a441" data-fg="#0f0f10">
+    <section class="chapter trail" id="trayectoria" data-bg="#140f0a" data-fg="#dfe8f5">
       <div class="trail-track">
         <div class="trail-title">
           <p class="label">{c.trail.label}</p>
@@ -139,7 +135,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter" id="stack" data-bg="#f3efe6" data-fg="#0f0f10">
+    <section class="chapter" id="stack" data-bg="#070b14" data-fg="#dfe8f5">
       <p class="label">{c.stack.label}</p>
       <div class="marquee" aria-label={stack.join(', ')}>
         <div class="marquee-track" aria-hidden="true">
@@ -148,7 +144,7 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <section class="chapter contact" id="contacto" data-bg="#0f0f10" data-fg="#f3efe6">
+    <section class="chapter contact" id="contacto" data-bg="#0b1020" data-fg="#dfe8f5">
       <p class="label">{c.contact.label}</p>
       <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
       <div class="links">

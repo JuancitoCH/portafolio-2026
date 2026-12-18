@@ -3,7 +3,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
-import { inkCursor } from './ink-cursor';
+import { createAsciiField } from './ascii-field';
+import { createLantern } from './lantern';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, SplitText);
 
@@ -17,37 +18,49 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   gsap.ticker.add(tick);
   gsap.ticker.lagSmoothing(0);
 
-  // ---- Hero: página en blanco -> trazo + nombre ----
-  const split = SplitText.create('.name span', { type: 'chars', mask: 'chars' });
-  gsap.set(split.chars, { yPercent: 110 });
-  gsap.set('.role, .seeking', { autoAlpha: 0, y: 20 });
-  gsap.set('.stroke', { drawSVG: '0%' });
+  // ---- Hero: a dark world the visitor lights up ----
+  const canvas = document.querySelector<HTMLCanvasElement>('.field');
+  const field = { progress: 0, intro: 0 };
+  const world = canvas ? createAsciiField(canvas, field) : null;
+  world?.start();
+
+  // The name resolves out of glyph noise on load (no scroll needed to read it).
+  // Display type is monospace, so scrambling never shifts the layout.
+  const split = SplitText.create('.name span', { type: 'words,chars' });
+  const letters = split.chars as HTMLElement[];
+  const real = letters.map((c) => c.textContent ?? '');
+  const noise = '.:-=+*#%@';
+  const scramble = { p: 0 };
+  const paintName = () => {
+    const n = letters.length;
+    letters.forEach((el, i) => {
+      const start = 0.12 + 0.7 * (i / n);
+      el.textContent =
+        scramble.p >= start + 0.14
+          ? real[i]!
+          : scramble.p >= start
+            ? noise.charAt(Math.floor(Math.random() * noise.length))
+            : '\u00a0';
+    });
+  };
+  paintName();
+  gsap.set('.role, .seeking', { autoAlpha: 0, y: 16 });
 
   gsap
-    .timeline({
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=260%', pin: true, scrub: 0.8 },
-    })
-    .to('.hint', { autoAlpha: 0, duration: 0.15 }, 0)
-    .to('.s1', { drawSVG: '100%', ease: 'none', duration: 1 }, 0)
-    .to('.s2', { drawSVG: '100%', ease: 'none', duration: 1 }, 0.1)
-    .to(split.chars, { yPercent: 0, stagger: 0.04, ease: 'power3.out', duration: 0.5 }, 0.25)
-    .to('.role', { autoAlpha: 1, y: 0, duration: 0.3 }, 0.8)
-    .to('.seeking', { autoAlpha: 1, y: 0, duration: 0.3 }, 0.9)
-    .to({}, { duration: 0.3 });
+    .timeline({ delay: 0.3 })
+    .to(scramble, { p: 1, duration: 1.6, ease: 'power1.inOut', onUpdate: paintName }, 0)
+    .to(field, { intro: 0.28, duration: 2.4, ease: 'power2.out' }, 0)
+    .to('.role', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.2)
+    .to('.seeking', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.4);
 
-  // ---- Interacción: rastro de tinta y trazo que sigue al mouse ----
-  const stopInk = inkCursor();
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let onMove: ((e: PointerEvent) => void) | null = null;
-  if (fine) {
-    const qx = gsap.quickTo('.ink', 'x', { duration: 1.2, ease: 'power3.out' });
-    const qy = gsap.quickTo('.ink', 'y', { duration: 1.2, ease: 'power3.out' });
-    onMove = (e) => {
-      qx((e.clientX / window.innerWidth - 0.5) * -28);
-      qy((e.clientY / window.innerHeight - 0.5) * -28);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-  }
+  // Scrolling the hero reveals the rest of the world, from the moon toward the left.
+  gsap
+    .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 } })
+    .to('.hint', { autoAlpha: 0, duration: 0.15 }, 0)
+    .to(field, { progress: 1, ease: 'none', duration: 1 }, 0);
+
+  // ---- Interaction: the pointer is the lantern ----
+  const stopLantern = createLantern((x, y) => world?.setPointer(x, y));
 
   // ---- Fondo / texto por capítulo ----
   // Capítulo actual = el último cuyo borde superior ya pasó el 55% del alto de la ventana.
@@ -62,7 +75,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
       current = next;
       gsap.to('body', { backgroundColor: next.dataset.bg, color: next.dataset.fg, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(next.dataset.bg!.slice(i, i + 2), 16));
-      gsap.to('.topbar', { backgroundColor: `rgba(${r}, ${g}, ${b}, 0.82)`, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
+      gsap.to('.topbar', { backgroundColor: `rgba(${r}, ${g}, ${b}, 0.9)`, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
     }
   };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: applyTheme, onRefresh: applyTheme });
@@ -132,10 +145,19 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   });
 
   return () => {
-    stopInk();
-    if (onMove) window.removeEventListener('pointermove', onMove);
+    stopLantern();
+    world?.destroy();
     gsap.ticker.remove(tick);
     lenis.destroy();
     split.revert();
   };
+});
+
+// Reduced motion: one complete, static frame of the world. No loop, no lantern, no scroll hijack.
+mm.add('(prefers-reduced-motion: reduce)', () => {
+  const canvas = document.querySelector<HTMLCanvasElement>('.field');
+  if (!canvas) return;
+  const world = createAsciiField(canvas, { progress: 1 });
+  world.renderOnce();
+  return () => world.destroy();
 });
