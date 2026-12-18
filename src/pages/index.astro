@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, timeline, stack, tree } from '../data/cv';
+---
+
+<Base
+  title="Juan Ignacio Saleme — Portafolio 2026"
+  description="Ingeniero de software backend y soluciones con IA. Automatización, AWS serverless y desarrollo asistido por IA."
+>
+  <main>
+    <section class="hero" id="top" data-bg="#f3efe6" data-fg="#0f0f10">
+      <div class="hero-pin">
+        <svg class="ink" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="stroke s1" d="M -40 650 C 200 780, 380 280, 640 420 S 920 790, 1080 470 S 1320 130, 1480 290" />
+          <path class="stroke s2" d="M -40 700 C 240 820, 420 340, 660 470 S 940 820, 1100 520 S 1340 180, 1480 340" />
+        </svg>
+        <p class="kicker label">Portafolio · 2026</p>
+        <h1 class="name display">
+          <span class="n1">Juan Ignacio</span>
+          <span class="n2">Saleme</span>
+        </h1>
+        <p class="role">{profile.role}</p>
+        <p class="hint label">deslizá</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="horas" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">01 · Horas devueltas</p>
+      <h2 class="display">Automatizar lo que <span class="accent">nadie quería</span> hacer.</h2>
+      <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> h/día</small></div>
+      <p class="lead">Extracción autenticada de expedientes judiciales: de 3 minutos a 5 segundos por registro, 2.000 casos por día. Y una sincronización diaria de facturas electrónicas con Zoho CRM y NetSuite que pasó de horas a 5 minutos.</p>
+      <div class="bars" aria-label="Tiempo por registro: antes 3 minutos, ahora 5 segundos">
+        <div class="bar slow"><span class="label">Antes · 3 min</span><i></i></div>
+        <div class="bar fast"><span class="label">Ahora · 5 s</span><i></i></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="nube" data-bg="#f3efe6" data-fg="#0f0f10">
+      <p class="label">02 · La nube como lienzo</p>
+      <h2 class="display">Servicios que <span class="accent">se hablan</span> solos.</h2>
+      <p class="lead">Arquitecturas serverless y orientadas a eventos en AWS, desplegadas como infraestructura como código con CloudFormation.</p>
+      <svg class="cloud" viewBox="0 0 960 420" role="img" aria-label="Diagrama: EventBridge y API Gateway alimentan Lambda, que escribe en DynamoDB y publica en SNS">
+        <path class="wire" d="M200 100 H300" />
+        <path class="wire" d="M460 100 H600 V182" />
+        <path class="wire" d="M200 320 H360 V210 H520" />
+        <path class="wire" d="M680 210 H720 V110 H760" />
+        <path class="wire" d="M680 210 H720 V310 H760" />
+        <g class="node"><rect x="40" y="72" width="160" height="56" rx="12" /><text x="120" y="100">EventBridge</text></g>
+        <g class="node"><rect x="40" y="292" width="160" height="56" rx="12" /><text x="120" y="320">API Gateway</text></g>
+        <g class="node"><rect x="300" y="72" width="160" height="56" rx="12" /><text x="380" y="100">SQS</text></g>
+        <g class="node"><rect x="520" y="182" width="160" height="56" rx="12" /><text x="600" y="210">Lambda</text></g>
+        <g class="node"><rect x="760" y="82" width="160" height="56" rx="12" /><text x="840" y="110">DynamoDB</text></g>
+        <g class="node"><rect x="760" y="282" width="160" height="56" rx="12" /><text x="840" y="310">SNS</text></g>
+      </svg>
+    </section>
+
+    <section class="chapter" id="ia" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">03 · La IA como método</p>
+      <div class="pair">
+        <div>
+          <h2 class="display">Contexto en <span class="accent">carpetas</span>, no en prompts.</h2>
+          <p class="lead">Diseñé reglas, skills y desarrollo guiado por especificaciones sobre Cursor y Augment: el código sale alineado con los estándares del equipo y la revisión pasó de unos 40 minutos a una validación enfocada (~2 horas diarias ahorradas). Este mismo sitio se construyó así.</p>
+        </div>
+        <pre class="tree" aria-label="Estructura de carpetas de contexto de este proyecto" set:html={tree.map((l) => `<span class="tl">${l}</span>`).join('\n')}></pre>
+      </div>
+    </section>
+
+    <section class="chapter trail" id="trayectoria" data-bg="#d9a441" data-fg="#0f0f10">
+      <div class="trail-track">
+        <div class="trail-title">
+          <p class="label">04 · Trayectoria</p>
+          <h2 class="display">Cinco años<br />construyendo.</h2>
+        </div>
+        {timeline.map((t) => (
+          <article class="card">
+            <p class="when">{t.when}</p>
+            <div>
+              <h3>{t.title}</h3>
+              <p class="label">{t.where}</p>
+            </div>
+            <p>{t.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter" id="stack" data-bg="#f3efe6" data-fg="#0f0f10">
+      <p class="label">05 · Herramientas</p>
+      <div class="marquee" aria-label={stack.join(', ')}>
+        <div class="marquee-track" aria-hidden="true">
+          {[...stack, ...stack].map((s) => <span>{s}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter contact" id="contacto" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">06 · Hablemos</p>
+      <h2 class="display">Si algo se puede <span class="accent">automatizar</span>, lo hacemos.</h2>
+      <div class="links">
+        <a href={`mailto:${profile.email}`}>Email</a>
+        <a href={profile.linkedin} rel="noopener">LinkedIn</a>
+        <a href={profile.github} rel="noopener">GitHub</a>
+      </div>
+    </section>
+  </main>
+  <footer>© 2026 {profile.name} · {profile.location}</footer>
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>
