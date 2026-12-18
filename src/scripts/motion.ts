@@ -13,7 +13,8 @@ const mm = gsap.matchMedia();
 
 mm.add('(prefers-reduced-motion: no-preference)', () => {
   // Scroll suave conectado a ScrollTrigger
-  const lenis = new Lenis();
+  // Short glide: enough inertia to feel smooth, not enough to feel late.
+  const lenis = new Lenis({ duration: 0.8 });
   lenis.on('scroll', ScrollTrigger.update);
   const tick = (t: number) => lenis.raf(t * 1000);
   gsap.ticker.add(tick);
@@ -56,7 +57,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
   // Scrolling the hero reveals the rest of the world, from the moon toward the left.
   gsap
-    .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=150%', pin: true, scrub: 0.8 } })
+    .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=100%', pin: true, scrub: 0.25 } })
     .to('.hint', { autoAlpha: 0, duration: 0.15 }, 0)
     .to(field, { progress: 1, ease: 'none', duration: 1 }, 0);
 
