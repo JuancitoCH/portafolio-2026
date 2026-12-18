@@ -2,6 +2,7 @@
 import '@fontsource-variable/martian-mono';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+import { createHash } from 'node:crypto';
 import { profile } from '../data/cv';
 
 interface Props {
@@ -13,6 +14,23 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, lang, altHref, noindex = false } = Astro.props;
+
+// Applies the saved theme before first paint. Hashed into the CSP so no other inline script can run.
+const themeScript = `try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').setAttribute("content","#f4f1ea")}}catch(e){}`;
+const themeHash = createHash('sha256').update(themeScript).digest('base64');
+// GitHub Pages cannot send headers, so the policy ships as a meta tag (frame-ancestors is not supported there).
+// Skipped in dev, where Vite injects inline scripts and a websocket.
+const csp = [
+  "default-src 'none'",
+  `script-src 'self' 'sha256-${themeHash}'`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  "object-src 'none'",
+].join('; ');
 const site = Astro.site!.origin;
 const canonical = new URL(Astro.url.pathname, site).href;
 const alternate = new URL(altHref, site).href;
@@ -54,10 +72,12 @@ const jsonLd = {
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#070b14" />
-    <script is:inline>try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').setAttribute("content","#f4f1ea")}}catch(e){}</script>
+    <script is:inline set:html={themeScript} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={esHref} />
     <link rel="alternate" hreflang="en" href={enHref} />
@@ -83,7 +103,7 @@ const jsonLd = {
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
     <title>{title}</title>
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   </head>
   <body>
     <slot />

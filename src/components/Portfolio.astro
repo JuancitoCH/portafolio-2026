@@ -108,8 +108,8 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
             <p>{p.text}</p>
             <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
             <p class="links">
-              {'demo' in p && p.demo && <a href={p.demo} rel="noopener" target="_blank">{c.projects.demo} ↗</a>}
-              <a href={p.code} rel="noopener" target="_blank">{c.projects.code} ↗</a>
+              {'demo' in p && p.demo && <a href={p.demo} rel="noopener noreferrer" target="_blank">{c.projects.demo} ↗</a>}
+              <a href={p.code} rel="noopener noreferrer" target="_blank">{c.projects.code} ↗</a>
             </p>
           </article>
         ))}
@@ -163,8 +163,8 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
       <div class="links">
         <a href={`mailto:${profile.email}`}>{c.contact.email}</a>
-        <a href={profile.linkedin} rel="noopener">LinkedIn</a>
-        <a href={profile.github} rel="noopener">GitHub</a>
+        <a href={profile.linkedin} rel="noopener noreferrer">LinkedIn</a>
+        <a href={profile.github} rel="noopener noreferrer">GitHub</a>
         <a href={cvHref} download>{c.contact.cv}</a>
       </div>
     </section>
