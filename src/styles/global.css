@@ -10,14 +10,31 @@
   --mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Code', monospace;
   --sans: 'Inter Variable', system-ui, sans-serif;
   --pad: clamp(1.25rem, 5vw, 5rem);
+  --scroll: #2a3a55;
+  --veil: rgb(7 11 20 / 0.9);
   color-scheme: dark;
+}
+
+/* Day: the same world on paper. Amber darkens so it keeps contrast on a light ground. */
+html[data-theme='light'] {
+  --night: #f4f1ea;
+  --deep: #ebe7dd;
+  --ember: #efe4d0;
+  --moon: #14182a;
+  --mist: #4a5670;
+  --line: rgb(20 24 42 / 0.28);
+  --lantern: #a8480a;
+  --lantern-ink: #fffaf0;
+  --scroll: #b9b4a6;
+  --veil: rgb(244 241 234 / 0.9);
+  color-scheme: light;
 }
 
 *,
 *::before,
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scrollbar-width: thin; scrollbar-color: #2a3a55 var(--night); accent-color: var(--lantern); }
+html { scrollbar-width: thin; scrollbar-color: var(--scroll) var(--night); accent-color: var(--lantern); }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -72,7 +89,7 @@ a { color: inherit; text-underline-offset: 4px; }
   position: relative;
   overflow: hidden;
 }
-.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .name, .role, .seeking { position: relative; z-index: 1; }
 .name {
   font-family: var(--mono);
@@ -148,7 +165,7 @@ a { color: inherit; text-underline-offset: 4px; }
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0.8rem var(--pad);
   color: inherit; pointer-events: none;
-  background: rgb(7 11 20 / 0.9);
+  background: var(--veil);
   border-bottom: 1px solid var(--line);
 }
 .topbar > * { pointer-events: auto; }
@@ -168,7 +185,8 @@ a { color: inherit; text-underline-offset: 4px; }
 .lang { font-family: var(--mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-decoration: none; padding: 0.5rem; }
 .lang:hover { color: var(--lantern); }
 @media (min-width: 820px) { .status { display: flex; } }
-@media (max-width: 520px) { .btn.ghost { display: none; } }
+@media (max-width: 520px) { .btn.ghost:not(.theme-btn) { display: none; } }
+.theme-btn { cursor: pointer; background: none; color: inherit; }
 
 /* ---------- Resumen en 20 segundos ---------- */
 .snapshot { min-height: 0; padding-top: 12vh; padding-bottom: 12vh; }
@@ -227,7 +245,9 @@ a { color: inherit; text-underline-offset: 4px; }
   transition: color 0.25s, border-color 0.25s, background 0.25s;
 }
 .grim-all:hover { color: var(--moon); border-color: var(--mist); }
-.school { margin-bottom: 1.8rem; }
+html[data-theme='light'] .rune[aria-pressed='true'] { text-shadow: none; }
+.school { --c: var(--c0); margin-bottom: 1.8rem; }
+html[data-theme='light'] .school { --c: color-mix(in srgb, var(--c0) 45%, #000); }
 .school-btn { color: var(--c); border-color: color-mix(in srgb, var(--c) 45%, transparent); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; }
 .school-btn:hover { background: color-mix(in srgb, var(--c) 16%, transparent); border-color: var(--c); }
 .school ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin-top: 0.9rem; }

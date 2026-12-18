@@ -1,5 +1,7 @@
 // A night world drawn only in text characters. Decorative: the canvas is aria-hidden and carries no information.
+// Interactive extras: tap a star to light it (lit stars join into a constellation), tap the moon to switch theme.
 // Cost is bounded: 30 fps cap, paused off-screen or in a hidden tab, grid size derived from the viewport.
+import { getTheme, toggleTheme } from './theme';
 
 const RAMP = ' .:-=+*#%@';
 const STEPS = 8;
@@ -11,9 +13,9 @@ const mix = (a: RGB, b: RGB, t: number) => a.map((v, i) => Math.round(v + (b[i]!
 const palette = (from: RGB, to: RGB) =>
   Array.from({ length: STEPS }, (_, i) => `rgb(${mix(from, to, i / (STEPS - 1)).join(',')})`);
 
-// Cool moonlight for the world, warm amber where the lantern reaches.
-const COOL = palette([34, 52, 82], [223, 232, 245]);
-const WARM = palette([122, 84, 34], [255, 196, 118]);
+// Night: cool moonlight, warm amber where the lantern reaches. Day: ink on paper, with a burnt-orange sun.
+const COOL = { dark: palette([34, 52, 82], [223, 232, 245]), light: palette([214, 212, 204], [24, 32, 60]) };
+const WARM = { dark: palette([122, 84, 34], [255, 196, 118]), light: palette([232, 196, 140], [160, 64, 4]) };
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (e0: number, e1: number, x: number) => {
@@ -25,6 +27,8 @@ const hash = (x: number, y: number) => {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
 };
+const ridgeAt = (nx: number, time: number) =>
+  0.6 + 0.09 * Math.sin(nx * 5.2 + time * 0.22) + 0.045 * Math.sin(nx * 13.1 - time * 0.35) + 0.02 * Math.sin(nx * 31 + time * 0.6);
 
 export interface FieldState {
   /** 0 = dark world, 1 = fully revealed. Driven by the hero scroll timeline. */
@@ -49,6 +53,10 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
   const pointer = { x: 0, y: 0, active: false };
   const lantern = { x: 0, y: 0, power: 0.55 };
   const buckets: number[][] = Array.from({ length: STEPS * 2 }, () => []);
+  /** Stars the visitor lit, in the order they were lit (the constellation follows that order). */
+  const lit = new Map<string, { x: number; y: number }>();
+
+  const moon = () => ({ x: W * 0.78, y: H * 0.24, r: Math.min(W, H) * 0.09 });
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -64,7 +72,9 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     ctx.textBaseline = 'top';
     cw = font * 0.78;
     ch = Math.round(font * 1.55);
-    cols = Math.ceil(W / cw);
+    const nextCols = Math.ceil(W / cw);
+    if (cols && nextCols !== cols) lit.clear(); // star cells are tied to the grid
+    cols = nextCols;
     rows = Math.ceil(H / ch);
     if (!lantern.x) {
       lantern.x = W * 0.5;
@@ -72,8 +82,19 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     }
   };
 
+  const isStar = (x: number, y: number, time: number) =>
+    x >= 0 && y >= 0 && x < cols && y < rows && hash(x, y) > 0.986 && ((y + 0.5) * ch) / H < ridgeAt(((x + 0.5) * cw) / W, time) - 0.02;
+
+  const push = (x: number, y: number, level: number, warm: boolean, g: number) => {
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+    buckets[level + (warm ? STEPS : 0)]!.push(((y * cols + x) << 4) | g);
+  };
+
   const draw = (now: number) => {
     const time = now / 1000;
+    const light = getTheme() === 'light';
+    const cool = COOL[light ? 'light' : 'dark'];
+    const warm = WARM[light ? 'light' : 'dark'];
     const P = Math.max(state.progress, state.intro ?? 0);
     ctx.clearRect(0, 0, W, H);
     for (const b of buckets) b.length = 0;
@@ -85,9 +106,7 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     lantern.y += (targetY - lantern.y) * 0.1;
     lantern.power += ((pointer.active ? 1 : 0.55) - lantern.power) * 0.08;
 
-    const moonX = W * 0.78;
-    const moonY = H * 0.24;
-    const moonR = Math.min(W, H) * 0.09;
+    const { x: moonX, y: moonY, r: moonR } = moon();
     const reach = Math.min(W, H) * 0.3;
 
     for (let y = 0; y < rows; y++) {
@@ -97,15 +116,15 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
         const px = (x + 0.5) * cw;
         const nx = px / W;
 
-        const ridge =
-          0.6 + 0.09 * Math.sin(nx * 5.2 + time * 0.22) + 0.045 * Math.sin(nx * 13.1 - time * 0.35) + 0.02 * Math.sin(nx * 31 + time * 0.6);
+        const ridge = ridgeAt(nx, time);
         // The world is revealed from the moon (right) toward the left as the visitor scrolls.
         const reveal = clamp01(P * 1.5 - (1 - nx) * 0.5);
 
         let v = 0;
         if (ny < ridge) {
           const h = hash(x, y);
-          if (h > 0.986) v = Math.max(0, 0.3 + 0.25 * Math.sin(time * 1.4 + h * 60));
+          // Stars belong to the night; by day the sky is empty. Lit stars are drawn separately.
+          if (!light && h > 0.986 && !lit.has(`${x},${y}`)) v = Math.max(0, 0.3 + 0.25 * Math.sin(time * 1.4 + h * 60));
         } else {
           const depth = ny - ridge;
           v = (0.16 + 0.5 * smooth(0, 0.35, depth)) * smooth(0, 0.02, depth);
@@ -115,7 +134,8 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
         }
 
         const dm = Math.hypot(px - moonX, py - moonY);
-        if (dm < moonR) v = Math.max(v, 0.62 + 0.38 * (1 - dm / moonR));
+        const inMoon = dm < moonR;
+        if (inMoon) v = Math.max(v, 0.62 + 0.38 * (1 - dm / moonR));
         else if (dm < moonR * 2.4) {
           const t = 1 - (dm - moonR) / (moonR * 1.4);
           v += 0.28 * t * t;
@@ -123,24 +143,49 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
 
         // The lantern reveals drifting texture even where the world is still dark.
         const dl = Math.hypot(px - lantern.x, py - lantern.y) / reach;
-        const light = Math.exp(-dl * dl * 2.4) * lantern.power;
-        if (light > 0.02) {
+        const glow = Math.exp(-dl * dl * 2.4) * lantern.power;
+        if (glow > 0.02) {
           const drift = 0.5 + 0.5 * Math.sin(x * 0.9 + y * 1.7 + time * 1.2) * Math.cos(y * 0.6 - time * 0.7);
-          v += light * (0.2 + 0.6 * drift);
+          v += glow * (0.2 + 0.6 * drift);
         }
 
         v = Math.min(1, v * 0.9);
         const g = Math.round(v * (RAMP.length - 1));
         if (g <= 0) continue;
         const level = Math.min(STEPS - 1, Math.floor(v * STEPS));
-        buckets[level + (light > 0.14 ? STEPS : 0)]!.push(((y * cols + x) << 4) | g);
+        // By day the moon becomes the sun, drawn in the warm ramp.
+        push(x, y, level, glow > 0.14 || (light && inMoon), g);
       }
+    }
+
+    // Lit stars: a bright core, a halo, and thin lines joining them in the order they were lit.
+    if (!light && lit.size) {
+      const pts = [...lit.values()];
+      for (let k = 1; k < pts.length; k++) {
+        const a = pts[k - 1]!;
+        const b = pts[k]!;
+        const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+        for (let s = 1; s < n; s++) push(Math.round(a.x + ((b.x - a.x) * s) / n), Math.round(a.y + ((b.y - a.y) * s) / n), 3, true, 1);
+      }
+      pts.forEach((p, k) => {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 2.2 + k * 1.7);
+        push(p.x, p.y, STEPS - 1, true, 9);
+        const halo = 4 + Math.round(pulse * 2);
+        push(p.x - 1, p.y, halo, true, 5);
+        push(p.x + 1, p.y, halo, true, 5);
+        push(p.x, p.y - 1, halo, true, 5);
+        push(p.x, p.y + 1, halo, true, 5);
+        if (pulse > 0.6) {
+          push(p.x - 2, p.y, 3, true, 2);
+          push(p.x + 2, p.y, 3, true, 2);
+        }
+      });
     }
 
     for (let i = 0; i < buckets.length; i++) {
       const list = buckets[i]!;
       if (!list.length) continue;
-      ctx.fillStyle = i < STEPS ? COOL[i]! : WARM[i - STEPS]!;
+      ctx.fillStyle = i < STEPS ? cool[i]! : warm[i - STEPS]!;
       for (const packed of list) {
         const cell = packed >> 4;
         const cy = (cell / cols) | 0;
@@ -157,12 +202,63 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     draw(t);
   };
 
+  // ---- Interaction: stars and moon ----
+  const hit = (clientX: number, clientY: number) => {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const m = moon();
+    if (Math.hypot(px - m.x, py - m.y) < m.r * 1.35) return { kind: 'moon' as const };
+    if (getTheme() === 'light') return null;
+    const time = performance.now() / 1000;
+    const cx0 = Math.floor(px / cw);
+    const cy0 = Math.floor(py / ch);
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const sx = cx0 + dx;
+        const sy = cy0 + dy;
+        if (!isStar(sx, sy, time) && !lit.has(`${sx},${sy}`)) continue;
+        const d = Math.hypot((sx + 0.5) * cw - px, (sy + 0.5) * ch - py);
+        if (d < bestD) {
+          bestD = d;
+          best = { x: sx, y: sy };
+        }
+      }
+    }
+    return best ? { kind: 'star' as const, ...best } : null;
+  };
+
+  const redraw = () => {
+    if (!running) draw(performance.now());
+  };
+  const onMove = (e: PointerEvent) => {
+    canvas.style.cursor = hit(e.clientX, e.clientY) ? 'pointer' : 'default';
+  };
+  const onClick = (e: MouseEvent) => {
+    const h = hit(e.clientX, e.clientY);
+    if (!h) return;
+    if (h.kind === 'moon') {
+      toggleTheme();
+      return;
+    }
+    const key = `${h.x},${h.y}`;
+    if (lit.has(key)) lit.delete(key);
+    else lit.set(key, { x: h.x, y: h.y });
+    redraw();
+  };
+  canvas.style.pointerEvents = 'auto';
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('click', onClick);
+  document.addEventListener('themechange', redraw);
+
   const io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting));
   io.observe(canvas);
 
   const onResize = () => {
     resize();
-    if (!running) draw(performance.now());
+    redraw();
   };
   window.addEventListener('resize', onResize);
   // Fonts load after first paint; redraw so glyph shapes match.
@@ -198,6 +294,9 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('click', onClick);
+      document.removeEventListener('themechange', redraw);
     },
   };
 }

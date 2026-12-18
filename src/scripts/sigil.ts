@@ -2,9 +2,14 @@
 // the real controls are the rune buttons. Cost is bounded: 30 fps, paused off-screen, static when not animated.
 
 const FPS_GAP = 33;
-const MIST = 'rgb(159,176,200)';
-const MOON = 'rgb(223,232,245)';
-const AMBER = 'rgb(255,196,118)';
+const isLight = () => document.documentElement.dataset.theme === 'light';
+const ink = () => ({
+  mist: isLight() ? 'rgb(74,86,112)' : 'rgb(159,176,200)',
+  moon: isLight() ? 'rgb(20,24,42)' : 'rgb(223,232,245)',
+  amber: isLight() ? 'rgb(168,72,10)' : 'rgb(255,196,118)',
+});
+/** Colors tuned for a dark ground are darkened on the light theme so they keep contrast. */
+const tone = (rgb: string) => (isLight() ? rgb.replace(/\d+/g, (n) => String(Math.round(Number(n) * 0.45))) : rgb);
 const TAU = Math.PI * 2;
 
 export interface SigilState {
@@ -98,6 +103,7 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
   const draw = (now: number) => {
     const time = now / 1000;
     const e = 1 - Math.pow(1 - clamp01(state.assemble), 3);
+    const { mist: MIST, moon: MOON, amber: AMBER } = ink();
     ctx.clearRect(0, 0, W, H);
     if (e <= 0.01) return;
 
@@ -136,7 +142,7 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
         v = Math.min(1, v + fl * 0.5 + (hot ? 0.5 : 0));
         const rnd = hash(j, i);
         const glyph = isStart ? '+' : on ? '@%#*'.charAt(Math.floor(rnd * 4 + (animated ? time * 2 : 0)) % 4) : '.:-'.charAt(Math.floor(rnd * 3));
-        const color = on || fl > 0 || hot ? sch.color : MIST;
+        const color = on || fl > 0 || hot ? tone(sch.color) : MIST;
         if (color !== lastColor) {
           ctx.fillStyle = color;
           lastColor = color;
@@ -170,7 +176,7 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
       const bend = Math.sin(Math.PI * u) * 36;
       const x = p.sx + (target.x - p.sx) * u + bend * (target.y > p.sy ? 1 : -1);
       const y = p.sy + (target.y - p.sy) * u - bend * 0.5;
-      ctx.fillStyle = schools[p.g]!.color;
+      ctx.fillStyle = tone(schools[p.g]!.color);
       ctx.globalAlpha = 1 - u * 0.4;
       ctx.fillText(p.ch, x, y);
       if (p.t >= 1) {
@@ -286,6 +292,10 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
   canvas.addEventListener('click', onClick as EventListener);
   document.addEventListener('runes:toggle', onToggle);
   document.addEventListener('runes:hover', onHover);
+  const onTheme = () => {
+    if (!animated) draw(performance.now());
+  };
+  document.addEventListener('themechange', onTheme);
 
   const io = new IntersectionObserver(([entry]) => (visible = !!entry?.isIntersecting));
   io.observe(canvas);
@@ -314,6 +324,7 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
       canvas.removeEventListener('click', onClick as EventListener);
       document.removeEventListener('runes:toggle', onToggle);
       document.removeEventListener('runes:hover', onHover);
+      document.removeEventListener('themechange', onTheme);
     },
   };
 }

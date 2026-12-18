@@ -68,19 +68,23 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   // Capítulo actual = el último cuyo borde superior ya pasó el 55% del alto de la ventana.
   const themed = gsap.utils.toArray<HTMLElement>('[data-bg]');
   let current: HTMLElement | null = null;
-  const applyTheme = () => {
+  const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const applyTheme = (force = false) => {
     let next = themed[0];
     for (const sec of themed) {
       if (sec.getBoundingClientRect().top <= window.innerHeight * 0.55) next = sec;
     }
-    if (next !== current) {
+    if (next !== current || force) {
       current = next;
-      gsap.to('body', { backgroundColor: next.dataset.bg, color: next.dataset.fg, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(next.dataset.bg!.slice(i, i + 2), 16));
+      const bg = cssVar(next.dataset.bg!);
+      gsap.to('body', { backgroundColor: bg, color: cssVar('--moon'), duration: force ? 0.4 : 0.7, ease: 'power2.out', overwrite: 'auto' });
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
       gsap.to('.topbar', { backgroundColor: `rgba(${r}, ${g}, ${b}, 0.9)`, duration: 0.7, ease: 'power2.out', overwrite: 'auto' });
     }
   };
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: applyTheme, onRefresh: applyTheme });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => applyTheme(), onRefresh: () => applyTheme() });
+  const onThemeChange = () => applyTheme(true);
+  document.addEventListener('themechange', onThemeChange);
 
   // ---- Capítulo 1: contador y barras ----
   const counter = document.querySelector<HTMLElement>('.count');
@@ -156,6 +160,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
   return () => {
     stopLantern();
+    document.removeEventListener('themechange', onThemeChange);
     world?.destroy();
     sigil?.destroy();
     gsap.ticker.remove(tick);

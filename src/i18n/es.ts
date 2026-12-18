@@ -6,7 +6,7 @@ export const es = {
     description:
       'Ingeniero backend y de soluciones con IA. Automatización que devuelve horas, AWS serverless y desarrollo asistido por IA. Abierto a trabajo remoto.',
   },
-  nav: { open: 'Abierto a trabajo remoto', cv: 'CV (PDF)', contact: 'Contacto', switchLabel: 'EN', switchAria: 'Read this site in English' },
+  nav: { open: 'Abierto a trabajo remoto', cv: 'CV (PDF)', contact: 'Contacto', switchLabel: 'EN', switchAria: 'Read this site in English', themeAria: 'Cambiar entre tema oscuro y claro', themeLight: 'Claro', themeDark: 'Oscuro' },
   hero: {
     kicker: 'Portafolio · 2026',
     role: 'Backend & AI Solutions Engineer',

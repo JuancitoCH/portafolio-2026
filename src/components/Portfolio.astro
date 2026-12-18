@@ -20,12 +20,13 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
     <nav aria-label="Principal">
       <a class="btn ghost" href={cvHref} download>{c.nav.cv}</a>
       <a class="btn" href="#contacto">{c.nav.contact}</a>
+      <button type="button" class="btn ghost theme-btn" aria-pressed="false" aria-label={c.nav.themeAria} data-to-light={c.nav.themeLight} data-to-dark={c.nav.themeDark}>{c.nav.themeLight}</button>
       <a class="lang" href={c.hrefs.alt} lang={c.lang === 'es' ? 'en' : 'es'} aria-label={c.nav.switchAria}>{c.nav.switchLabel}</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero" id="top" data-bg="#070b14" data-fg="#dfe8f5">
+    <section class="hero" id="top" data-bg="--night">
       <div class="hero-pin">
         <canvas class="field" aria-hidden="true"></canvas>
         <h1 class="name display" aria-label={profile.name}>
@@ -38,7 +39,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter snapshot" id="resumen" data-bg="#070b14" data-fg="#dfe8f5" aria-labelledby="snap-title">
+    <section class="chapter snapshot" id="resumen" data-bg="--night" aria-labelledby="snap-title">
       <p class="label" id="snap-title">{c.snapshot.label}</p>
       <dl class="facts">
         {c.snapshot.items.map((i) => (
@@ -50,7 +51,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </dl>
     </section>
 
-    <section class="chapter" id="horas" data-bg="#0b1020" data-fg="#dfe8f5">
+    <section class="chapter" id="horas" data-bg="--deep">
       <h2 class="display">{c.ch1.title[0]}<span class="accent">{c.ch1.title[1]}</span>{c.ch1.title[2]}</h2>
       <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> {c.ch1.unit}</small></div>
       <p class="lead">{c.ch1.lead}</p>
@@ -72,7 +73,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter" id="nube" data-bg="#070b14" data-fg="#dfe8f5">
+    <section class="chapter" id="nube" data-bg="--night">
       <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
       <p class="lead">{c.ch2.lead}</p>
       <div class="cloud-wrap"><svg class="cloud" viewBox="0 0 960 420" role="img" aria-label={c.ch2.aria}>
@@ -84,7 +85,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </svg></div>
     </section>
 
-    <section class="chapter" id="ia" data-bg="#0b1020" data-fg="#dfe8f5">
+    <section class="chapter" id="ia" data-bg="--deep">
       <div class="pair">
         <div>
           <h2 class="display">{c.ch3.title[0]}<span class="accent">{c.ch3.title[1]}</span>{c.ch3.title[2]}</h2>
@@ -94,7 +95,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter" id="proyectos" data-bg="#070b14" data-fg="#dfe8f5">
+    <section class="chapter" id="proyectos" data-bg="--night">
       <h2 class="display">{c.projects.title[0]}<span class="accent">{c.projects.title[1]}</span>{c.projects.title[2]}</h2>
       <p class="lead">{c.projects.lead}</p>
       <div class="projects-grid">
@@ -115,7 +116,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter trail" id="trayectoria" data-bg="#140f0a" data-fg="#dfe8f5">
+    <section class="chapter trail" id="trayectoria" data-bg="--ember">
       <div class="trail-track">
         <div class="trail-title">
           <h2 class="display">{c.trail.title[0]}<br />{c.trail.title[1]}</h2>
@@ -133,7 +134,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter grimoire" id="stack" data-bg="#070b14" data-fg="#dfe8f5">
+    <section class="chapter grimoire" id="stack" data-bg="--night">
       <h2 class="display">{c.stack.label}</h2>
       <p class="lead">{c.stack.lead}</p>
       <div class="grim">
@@ -145,7 +146,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
         </div>
         <div class="runes">
           {groupKeys.map((g) => (
-            <section class="school" data-rgb={stackColors[g]} style={`--c: rgb(${stackColors[g]})`}>
+            <section class="school" data-rgb={stackColors[g]} style={`--c0: rgb(${stackColors[g]})`}>
               <h3><button type="button" class="school-btn" aria-label={`${c.stack.wakeSchool} ${c.stack.groups[g]}`}>{c.stack.groups[g]}</button></h3>
               <ul>
                 {stackGroups[g].map((name) => (
@@ -158,7 +159,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
-    <section class="chapter contact" id="contacto" data-bg="#0b1020" data-fg="#dfe8f5">
+    <section class="chapter contact" id="contacto" data-bg="--deep">
       <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
       <div class="links">
         <a href={`mailto:${profile.email}`}>{c.contact.email}</a>
@@ -172,6 +173,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
 
   <script>
     import '../scripts/motion';
+    import '../scripts/theme';
     import '../scripts/inventory';
   </script>
 </Base>

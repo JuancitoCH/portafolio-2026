@@ -33,6 +33,7 @@ const jsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#070b14" />
+    <script is:inline>try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').setAttribute("content","#f4f1ea")}}catch(e){}</script>
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={lang === 'es' ? 'en' : 'es'} href={alternate} />
     <meta property="og:type" content="website" />

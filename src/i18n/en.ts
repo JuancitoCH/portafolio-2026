@@ -7,7 +7,7 @@ export const en: Copy = {
     description:
       'Backend and AI solutions engineer. Automation that gives hours back, serverless AWS and AI-assisted engineering. Open to remote work.',
   },
-  nav: { open: 'Open to remote work', cv: 'CV (PDF)', contact: 'Contact', switchLabel: 'ES', switchAria: 'Leer este sitio en español' },
+  nav: { open: 'Open to remote work', cv: 'CV (PDF)', contact: 'Contact', switchLabel: 'ES', switchAria: 'Leer este sitio en español', themeAria: 'Switch between dark and light theme', themeLight: 'Light', themeDark: 'Dark' },
   hero: {
     kicker: 'Portfolio · 2026',
     role: 'Backend & AI Solutions Engineer',
