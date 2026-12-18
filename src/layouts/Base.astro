@@ -2,26 +2,47 @@
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+import { profile } from '../data/cv';
 
 interface Props {
   title: string;
   description: string;
+  lang: 'es' | 'en';
+  altHref: string;
 }
-const { title, description } = Astro.props;
+const { title, description, lang, altHref } = Astro.props;
+const site = Astro.site!.origin;
+const canonical = new URL(Astro.url.pathname, site).href;
+const alternate = new URL(altHref, site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: 'Backend & AI Solutions Engineer',
+  url: canonical,
+  email: profile.email,
+  sameAs: [profile.linkedin, profile.github],
+  knowsAbout: ['TypeScript', 'Node.js', 'Python', 'AWS', 'Serverless', 'AI-assisted development'],
+};
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3efe6" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang === 'es' ? 'en' : 'es'} href={alternate} />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <slot />

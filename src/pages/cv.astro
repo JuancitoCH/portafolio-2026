@@ -1,0 +1,104 @@
+---
+// CV imprimible (sin teléfono). El PDF de /cv/Juan-Ignacio-Saleme-CV.pdf se genera a partir de esta página.
+// Fuente: contexto/cv-ai-engineer.md y contexto/cv-fullstack.md
+import { profile } from '../data/cv';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Juan Ignacio Saleme — CV</title>
+    <style is:inline>
+      @page { size: A4; margin: 14mm 16mm; }
+      * { box-sizing: border-box; }
+      body { font: 10.5pt/1.45 Calibri, 'Segoe UI', Arial, sans-serif; color: #111; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+      h1 { font-size: 22pt; margin: 0; letter-spacing: -0.01em; }
+      .headline { font-weight: 600; margin: 2pt 0 4pt; }
+      .contact { font-size: 9.5pt; color: #333; margin: 0 0 10pt; }
+      .contact a { color: inherit; }
+      h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1.5px solid #111; padding-bottom: 2pt; margin: 12pt 0 5pt; }
+      h3 { font-size: 10.5pt; margin: 8pt 0 0; }
+      .meta { color: #444; font-size: 9.5pt; margin: 0 0 3pt; }
+      ul { margin: 3pt 0 0; padding-left: 16pt; }
+      li { margin-bottom: 2pt; }
+      p { margin: 3pt 0; }
+      .sub { font-weight: 600; margin-top: 5pt; }
+      @media print { body { margin: 0; max-width: none; padding: 0; } a { text-decoration: none; } }
+    </style>
+  </head>
+  <body>
+    <h1>Juan Ignacio Saleme</h1>
+    <p class="headline">Backend &amp; AI Solutions Engineer · TypeScript · Node.js · Python · AWS</p>
+    <p class="contact">
+      Tucumán, Argentina (remote) · <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+      <a href={profile.linkedin}>linkedin.com/in/juan-ignacio-saleme</a> ·
+      <a href={profile.github}>github.com/JuancitoCH</a>
+    </p>
+
+    <h2>Summary</h2>
+    <p>Backend and AI engineer with 5 years of development experience (3 in international production environments) building automation and LLM-assisted workflows with TypeScript, Node.js and Python. I design and standardize AI-driven engineering workflows (rules, skills, spec-driven development, prompt and context engineering) with Claude Code, Cursor and Augment, integrate systems through REST APIs and webhooks on AWS, and deliver internal tools that remove measurable hours of manual work.</p>
+
+    <h2>Experience</h2>
+    <h3>Backend &amp; AI Solutions Engineer (Mid-Level) — TechBite / Savvy, Costa Rica (remote)</h3>
+    <p class="meta">Aug 2023 – Nov 2026 · TypeScript, Node.js, Python, AWS (Lambda, API Gateway, DynamoDB, EventBridge, SQS, SNS, S3, EC2, CloudFormation), Docker, PostgreSQL, MongoDB, Linux, React, Zoho CRM, NetSuite</p>
+    <p class="sub">Process automation and critical integrations</p>
+    <ul>
+      <li>Large-scale data extraction: automated authenticated retrieval of court case files, cutting processing time from 3 minutes to 5 seconds per record and handling 2,000 cases per day (~97 manual hours saved daily).</li>
+      <li>Tax and ERP synchronization: built a daily pipeline that fetches pending electronic invoices from the tax authority and syncs them to Zoho CRM and NetSuite, reducing hours of manual work to 5 minutes a day.</li>
+      <li>Operational digitization: migrated critical finance and HR workflows from spreadsheets to a centralized platform with invoicing, cost-center modules and automated reporting.</li>
+    </ul>
+    <p class="sub">AI-assisted engineering and cloud architecture</p>
+    <ul>
+      <li>AI workflow standardization: designed and implemented rules, skills and spec-driven development on Cursor and Augment, reducing code review from ~40 min to a focused validation (~2 hours saved daily for the team).</li>
+      <li>Serverless and microservices architecture: designed and deployed event-driven services on AWS (Lambda, API Gateway, DynamoDB, EventBridge, SQS, SNS) using Infrastructure as Code with CloudFormation.</li>
+      <li>Linux deployment: deployed applications on EC2 behind a reverse proxy; built local environments with Docker.</li>
+      <li>Development acceleration: base templates following Domain-Driven Design and Clean Architecture; used generative AI to turn Figma prototypes into working deliverables.</li>
+    </ul>
+    <p class="sub">Technical leadership and product management</p>
+    <ul>
+      <li>End-to-end ownership of multiple projects, from requirements gathering with international clients to post-deployment support.</li>
+      <li>Product management (1 year): client communication, backlog prioritization, scope management and executive demos.</li>
+      <li>Internal talks on adopting new technologies and AI-assisted development best practices.</li>
+    </ul>
+
+    <h3>Software Engineer Intern — Greenie Web, Singapore (remote)</h3>
+    <p class="meta">Mar 2023 – Aug 2023</p>
+    <p>Built new features with Node.js and React in an agile environment and mentored new developers during onboarding.</p>
+
+    <h3>Freelance Full Stack Developer</h3>
+    <p class="meta">Dec 2021 – Aug 2023</p>
+    <p>Designed and built custom web applications (MongoDB, Express, React, Node.js) and management systems for commercial clients and educational institutions.</p>
+
+    <h2>Personal projects</h2>
+    <ul>
+      <li><strong>Cartera</strong> — local-first portfolio tracker for Argentine instruments: single HTML app, encrypted file, live quotes, decimal math, 400+ tests. TypeScript, Vite, Vitest. juancitoch.github.io/organizador_instrumentos_cartera</li>
+      <li><strong>img_clasifyServer</strong> — image recognition over gRPC with a TensorFlow module. TypeScript.</li>
+      <li><strong>Ecommerce API</strong> — e-commerce backend with a web client and Stripe payments. TypeScript, Node.js, Express, Prisma, MongoDB.</li>
+    </ul>
+
+    <h2>Skills</h2>
+    <ul>
+      <li><strong>Languages:</strong> TypeScript, JavaScript, Node.js, Python, SQL, Go, Rust (basic)</li>
+      <li><strong>Backend and frameworks:</strong> REST APIs, GraphQL, Flask, Next.js, React, Vite, Astro</li>
+      <li><strong>Cloud:</strong> AWS (Lambda, API Gateway, DynamoDB, EventBridge, SQS, SNS, S3, EC2, CloudFormation), Google Cloud, Vercel</li>
+      <li><strong>Architecture:</strong> microservices, event-driven, serverless, DDD, Clean Architecture</li>
+      <li><strong>Databases:</strong> PostgreSQL, MongoDB, DynamoDB, SQLite</li>
+      <li><strong>DevOps:</strong> Linux, Docker, EC2 deployment, reverse proxy</li>
+      <li><strong>AI and tools:</strong> LLMs, Claude Code, Cursor, Augment, OpenCode, prompt and context engineering, rules, skills, spec-driven development</li>
+    </ul>
+
+    <h2>Education</h2>
+    <ul>
+      <li>National Technological University (UTN) — B.Eng. in Information Systems Engineering (in progress, since 2024)</li>
+      <li>National Technological University (UTN) — University Technical Degree in Programming (2021–2022)</li>
+      <li>Buenos Aires Institute of Technology (ITBA) — Full Stack Web Developer Scholarship (2022)</li>
+      <li>Tzuzul Code — Backend Specialization Bootcamp (2022)</li>
+    </ul>
+
+    <h2>Languages</h2>
+    <p>Spanish (native) · English (B2, fluent in professional settings)</p>
+  </body>
+</html>

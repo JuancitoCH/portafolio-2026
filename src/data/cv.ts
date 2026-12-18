@@ -1,39 +1,11 @@
 // Fuente: contexto/cv-ai-engineer.md y contexto/cv-fullstack.md
 export const profile = {
   name: 'Juan Ignacio Saleme',
-  role: 'Ingeniero de software · Backend y soluciones con IA',
-  location: 'Tucumán, Argentina · remoto',
   email: 'juanignaciosaleme@gmail.com',
   linkedin: 'https://linkedin.com/in/juan-ignacio-saleme',
   github: 'https://github.com/JuancitoCH',
+  cvPdf: 'cv/Juan-Ignacio-Saleme-CV.pdf',
 };
-
-export const timeline = [
-  {
-    when: '2023 — 2026',
-    title: 'Backend & AI Solutions Engineer',
-    where: 'TechBite / Savvy · Costa Rica (remoto)',
-    text: 'Automatizaciones críticas, arquitectura serverless en AWS, flujos de desarrollo con IA y gestión de producto durante un año.',
-  },
-  {
-    when: '2023',
-    title: 'Software Engineer Intern',
-    where: 'Greenie Web · Singapur (remoto)',
-    text: 'Funcionalidades con Node.js y React en equipo ágil; mentoría a nuevos desarrolladores.',
-  },
-  {
-    when: '2021 — 2023',
-    title: 'Full Stack Developer freelance',
-    where: 'Clientes comerciales e instituciones educativas',
-    text: 'Aplicaciones y sistemas de gestión a medida con MongoDB, Express, React y Node.js.',
-  },
-  {
-    when: '2021 — hoy',
-    title: 'Formación',
-    where: 'UTN · ITBA · Tzuzul Code',
-    text: 'Ingeniería en Sistemas de Información (en curso), Tecnicatura en Programación, beca Full Stack en ITBA y bootcamp backend.',
-  },
-];
 
 export const stack = [
   'TypeScript', 'Node.js', 'Python', 'AWS', 'Lambda', 'DynamoDB', 'EventBridge', 'SQS', 'SNS',
@@ -41,13 +13,19 @@ export const stack = [
   'Claude Code', 'Cursor', 'Augment', 'Spec-driven development',
 ];
 
-export const tree = [
-  '.claude/',
-  '  skills/',
-  '    estilo-visual/SKILL.md',
-  '  rules/',
-  'contexto/',
-  '  cv.md',
-  '  decisiones.md',
-  'CLAUDE.md',
+export const wires = [
+  'M200 100 H300',
+  'M460 100 H600 V182',
+  'M200 320 H360 V210 H520',
+  'M680 210 H720 V110 H760',
+  'M680 210 H720 V310 H760',
+];
+
+export const nodes = [
+  { x: 40, y: 72, label: 'EventBridge' },
+  { x: 40, y: 292, label: 'API Gateway' },
+  { x: 300, y: 72, label: 'SQS' },
+  { x: 520, y: 182, label: 'Lambda' },
+  { x: 760, y: 82, label: 'DynamoDB' },
+  { x: 760, y: 282, label: 'SNS' },
 ];

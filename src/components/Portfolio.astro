@@ -1,0 +1,167 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile, stack, wires, nodes } from '../data/cv';
+import type { Copy } from '../i18n/es';
+
+interface Props { c: Copy }
+const { c } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cvHref = `${base}/${profile.cvPdf}`;
+const year = new Date().getFullYear();
+---
+
+<Base title={c.meta.title} description={c.meta.description} lang={c.lang as 'es' | 'en'} altHref={c.hrefs.alt}>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label={profile.name}>J<span>.</span>S</a>
+    <p class="status"><i aria-hidden="true"></i>{c.nav.open}</p>
+    <nav aria-label="Principal">
+      <a class="btn ghost" href={cvHref} download>{c.nav.cv}</a>
+      <a class="btn" href="#contacto">{c.nav.contact}</a>
+      <a class="lang" href={c.hrefs.alt} lang={c.lang === 'es' ? 'en' : 'es'} aria-label={c.nav.switchAria}>{c.nav.switchLabel}</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="top" data-bg="#f3efe6" data-fg="#0f0f10">
+      <div class="hero-pin">
+        <svg class="ink" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="stroke s1" d="M -40 650 C 200 780, 380 280, 640 420 S 920 790, 1080 470 S 1320 130, 1480 290" />
+          <path class="stroke s2" d="M -40 700 C 240 820, 420 340, 660 470 S 940 820, 1100 520 S 1340 180, 1480 340" />
+        </svg>
+        <p class="kicker label">{c.hero.kicker}</p>
+        <h1 class="name display">
+          <span class="n1">Juan Ignacio</span>
+          <span class="n2">Saleme</span>
+        </h1>
+        <p class="role">{c.hero.role}</p>
+        <p class="seeking">{c.hero.seeking}</p>
+        <p class="hint label">{c.hero.hint}</p>
+      </div>
+    </section>
+
+    <section class="chapter snapshot" id="resumen" data-bg="#f3efe6" data-fg="#0f0f10" aria-labelledby="snap-title">
+      <p class="label" id="snap-title">{c.snapshot.label}</p>
+      <dl class="facts">
+        {c.snapshot.items.map((i) => (
+          <div class="fact">
+            <dt class="display">{i.k}</dt>
+            <dd>{i.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="chapter" id="horas" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">{c.ch1.label}</p>
+      <h2 class="display">{c.ch1.title[0]}<span class="accent">{c.ch1.title[1]}</span>{c.ch1.title[2]}</h2>
+      <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> {c.ch1.unit}</small></div>
+      <p class="lead">{c.ch1.lead}</p>
+      <div class="bars" aria-label={c.ch1.barsAria}>
+        <div class="bar slow"><span class="label">{c.ch1.before}</span><i></i></div>
+        <div class="bar fast"><span class="label">{c.ch1.after}</span><i></i></div>
+      </div>
+      <div class="cases">
+        {c.ch1.cases.map((k) => (
+          <article class="case">
+            <h3>{k.title}</h3>
+            <dl>
+              <dt>{c.ch1.caseLabels.problem}</dt><dd>{k.problem}</dd>
+              <dt>{c.ch1.caseLabels.did}</dt><dd>{k.did}</dd>
+              <dt class="res">{c.ch1.caseLabels.result}</dt><dd class="res">{k.result}</dd>
+            </dl>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter" id="nube" data-bg="#f3efe6" data-fg="#0f0f10">
+      <p class="label">{c.ch2.label}</p>
+      <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
+      <p class="lead">{c.ch2.lead}</p>
+      <div class="cloud-wrap"><svg class="cloud" viewBox="0 0 960 420" role="img" aria-label={c.ch2.aria}>
+        {wires.map((d) => <path class="wire" d={d} />)}
+        {wires.map((d) => <path class="pulse" d={d} />)}
+        {nodes.map((n) => (
+          <g class="node"><rect x={n.x} y={n.y} width="160" height="56" rx="12" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
+        ))}
+      </svg></div>
+    </section>
+
+    <section class="chapter" id="ia" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">{c.ch3.label}</p>
+      <div class="pair">
+        <div>
+          <h2 class="display">{c.ch3.title[0]}<span class="accent">{c.ch3.title[1]}</span>{c.ch3.title[2]}</h2>
+          <p class="lead">{c.ch3.lead}</p>
+        </div>
+        <pre class="tree" aria-label={c.ch3.treeAria} set:html={c.ch3.tree.map((l) => `<span class="tl">${l}</span>`).join('\n')}></pre>
+      </div>
+    </section>
+
+    <section class="chapter" id="proyectos" data-bg="#f3efe6" data-fg="#0f0f10">
+      <p class="label">{c.projects.label}</p>
+      <h2 class="display">{c.projects.title[0]}<span class="accent">{c.projects.title[1]}</span>{c.projects.title[2]}</h2>
+      <p class="lead">{c.projects.lead}</p>
+      <div class="projects-grid">
+        {c.projects.items.map((p) => (
+          <article class={`project${'featured' in p && p.featured ? ' featured' : ''}`}>
+            <header>
+              <span class="label">{p.year}{'featured' in p && p.featured ? ` · ${c.projects.featured}` : ''}</span>
+              <h3>{p.name}</h3>
+            </header>
+            <p>{p.text}</p>
+            <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
+            <p class="links">
+              {'demo' in p && p.demo && <a href={p.demo} rel="noopener" target="_blank">{c.projects.demo} ↗</a>}
+              <a href={p.code} rel="noopener" target="_blank">{c.projects.code} ↗</a>
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter trail" id="trayectoria" data-bg="#d9a441" data-fg="#0f0f10">
+      <div class="trail-track">
+        <div class="trail-title">
+          <p class="label">{c.trail.label}</p>
+          <h2 class="display">{c.trail.title[0]}<br />{c.trail.title[1]}</h2>
+        </div>
+        {c.trail.items.map((t) => (
+          <article class="card">
+            <p class="when">{t.when}</p>
+            <div>
+              <h3>{t.title}</h3>
+              <p class="label">{t.where}</p>
+            </div>
+            <p>{t.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter" id="stack" data-bg="#f3efe6" data-fg="#0f0f10">
+      <p class="label">{c.stack.label}</p>
+      <div class="marquee" aria-label={stack.join(', ')}>
+        <div class="marquee-track" aria-hidden="true">
+          {[...stack, ...stack].map((s) => <span>{s}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter contact" id="contacto" data-bg="#0f0f10" data-fg="#f3efe6">
+      <p class="label">{c.contact.label}</p>
+      <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
+      <div class="links">
+        <a href={`mailto:${profile.email}`}>{c.contact.email}</a>
+        <a href={profile.linkedin} rel="noopener">LinkedIn</a>
+        <a href={profile.github} rel="noopener">GitHub</a>
+        <a href={cvHref} download>{c.contact.cv}</a>
+      </div>
+    </section>
+  </main>
+  <footer>© {year} {profile.name} · {c.footer}</footer>
+
+  <script>
+    import '../scripts/motion';
+  </script>
+</Base>
