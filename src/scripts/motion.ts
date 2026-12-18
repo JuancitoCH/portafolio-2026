@@ -52,8 +52,8 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     .timeline({ delay: 0.3 })
     .to(scramble, { p: 1, duration: 1.6, ease: 'power1.inOut', onUpdate: paintName }, 0)
     .to(field, { intro: 0.28, duration: 2.4, ease: 'power2.out' }, 0)
-    .to('.role', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.2)
-    .to('.seeking', { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.4);
+    .to('.role', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.7)
+    .to('.seeking', { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.85);
 
   // Scrolling the hero reveals the rest of the world, from the moon toward the left.
   gsap

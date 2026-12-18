@@ -3,6 +3,8 @@ import '@fontsource-variable/martian-mono';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { createHash } from 'node:crypto';
+import monoLatin from '@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2?url';
+import sansLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { profile } from '../data/cv';
 
 interface Props {
@@ -73,6 +75,8 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <link rel="preload" as="font" type="font/woff2" href={monoLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={sansLatin} crossorigin />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
