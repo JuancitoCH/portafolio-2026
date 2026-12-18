@@ -108,7 +108,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   gsap.set('.cloud .pulse', { autoAlpha: 0 });
   gsap.set('.cloud .node', { autoAlpha: 0, scale: 0.8, transformOrigin: '50% 50%' });
   gsap
-    .timeline({ scrollTrigger: { trigger: '.cloud', start: 'top 80%', end: 'bottom 45%', scrub: 0.8 } })
+    .timeline({ scrollTrigger: { trigger: '.cloud', start: 'top 92%', end: 'top 45%', scrub: 0.3 } })
     .to('.cloud .node', { autoAlpha: 1, scale: 1, stagger: 0.12, duration: 0.3 })
     .to('.cloud .wire', { drawSVG: '100%', stagger: 0.12, ease: 'none', duration: 0.4 }, 0.2)
     .to('.cloud .pulse', { autoAlpha: 1, duration: 0.2 });
