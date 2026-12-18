@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://juancitoch.github.io/portafolio-2026/sitemap.xml

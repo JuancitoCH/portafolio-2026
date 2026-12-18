@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Base
+  title="404 · Juan Ignacio Saleme"
+  description="This page does not exist. Esta página no existe."
+  lang="es"
+  altHref={`${base}/en/`}
+  noindex
+>
+  <main class="lost">
+    <h1 class="display">404</h1>
+    <pre class="lost-art" aria-hidden="true">{`  .:-=+*#%@%#*+=-:.
+ :  the light went out  :
+  '-.:..::::::..:.-'`}</pre>
+    <p>Esta página no existe. / This page does not exist.</p>
+    <p class="lost-links">
+      <a class="btn" href={`${base}/`}>Inicio</a>
+      <a class="btn ghost" href={`${base}/en/`}>Home (EN)</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .lost { min-height: 100vh; display: grid; align-content: center; justify-items: start; gap: 1.2rem; padding: var(--pad); }
+  .lost-art { font: 500 clamp(0.7rem, 2vw, 1rem) / 1.5 var(--mono); color: var(--lantern); }
+  .lost-links { display: flex; gap: 1rem; }
+</style>

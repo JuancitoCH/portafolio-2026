@@ -1,0 +1,53 @@
+<!doctype html>
+<!--
+  Source of public/og.png (1200x630). Generated with Claude Code from the site's own glyph vocabulary.
+  Rebuild:  msedge --headless --screenshot=public/og.png --window-size=1200,630 --virtual-time-budget=3000 file:///.../design/og-source.html
+  Provenance: original artwork, no third-party imagery; font Martian Mono (OFL) from @fontsource-variable.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Martian Mono'; src: url('../node_modules/@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2'); font-weight: 100 800; }
+  html, body { margin: 0; width: 1200px; height: 630px; background: #070b14; overflow: hidden; }
+  #world { position: absolute; inset: 0; margin: 0; font: 14px/21px 'Martian Mono', monospace; color: #9fb0c8; white-space: pre; letter-spacing: 0; }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #070b14 0%, rgba(7,11,20,.92) 36%, rgba(7,11,20,0) 68%), linear-gradient(0deg, #070b14 0%, rgba(7,11,20,0) 38%); }
+  .copy { position: absolute; left: 72px; bottom: 76px; font-family: 'Martian Mono', monospace; color: #dfe8f5; }
+  h1 { margin: 0; font-weight: 400; font-size: 76px; line-height: 1.08; letter-spacing: -0.04em; }
+  p { margin: 22px 0 0; font-size: 26px; letter-spacing: -0.02em; color: #dfe8f5; }
+  .seek { margin-top: 12px; font-size: 20px; color: #ffb454; font-weight: 600; }
+</style>
+</head>
+<body>
+<pre id="world"></pre>
+<div class="fade"></div>
+<div class="copy">
+  <h1>Juan Ignacio<br />Saleme</h1>
+  <p>Backend &amp; AI Solutions Engineer</p>
+  <p class="seek">Abierto a trabajo remoto · Open to remote work</p>
+</div>
+<script>
+  // Static frame of the site's night world: a moon of characters over a ridge and river of glyphs.
+  const RAMP = ' .:-=+*#%@';
+  const cols = Math.ceil(1200 / 10.9), rows = Math.ceil(630 / 21);
+  const hash = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const out = [];
+  for (let y = 0; y < rows; y++) {
+    let line = '';
+    for (let x = 0; x < cols; x++) {
+      const nx = x / cols, ny = y / rows;
+      const ridge = 0.62 + 0.08 * Math.sin(nx * 5.2 + 1) + 0.04 * Math.sin(nx * 13.1) + 0.02 * Math.sin(nx * 31);
+      let v = 0;
+      if (ny < ridge) { if (hash(x, y) > 0.985) v = 0.4; }
+      else { const d = ny - ridge; v = (0.2 + 0.5 * smooth(0, 0.35, d)) * smooth(0, 0.02, d) + 0.12 * Math.sin(nx * 38 + ny * 22); if (d < 0.02) v = Math.max(v, 0.6); }
+      const dm = Math.hypot((x - cols * 0.8) * 10.9, (y - rows * 0.26) * 21), R = 92;
+      if (dm < R) v = Math.max(v, 0.62 + 0.38 * (1 - dm / R)); else if (dm < R * 2.4) v += 0.28 * Math.pow(1 - (dm - R) / (R * 1.4), 2);
+      line += RAMP.charAt(Math.max(0, Math.min(9, Math.round(Math.min(1, v) * 9))));
+    }
+    out.push(line);
+  }
+  document.getElementById('world').textContent = out.join('\n');
+</script>
+</body>
+</html>
