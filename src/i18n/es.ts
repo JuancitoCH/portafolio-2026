@@ -86,13 +86,6 @@ export const es = {
         code: 'https://github.com/JuancitoCH/organizador_instrumentos_cartera',
       },
       {
-        name: 'img_clasifyServer',
-        year: '2023',
-        text: 'Reconocimiento de imágenes: un módulo gRPC recibe las imágenes y un módulo TensorFlow devuelve las etiquetas que las describen.',
-        tags: ['TypeScript', 'gRPC', 'TensorFlow'],
-        code: 'https://github.com/JuancitoCH/img_clasifyServer',
-      },
-      {
         name: 'Ecommerce API',
         year: '2023',
         text: 'Backend de e-commerce con cliente web y pagos con Stripe.',

@@ -87,13 +87,6 @@ export const en: Copy = {
         code: 'https://github.com/JuancitoCH/organizador_instrumentos_cartera',
       },
       {
-        name: 'img_clasifyServer',
-        year: '2023',
-        text: 'Image recognition: a gRPC module receives images and a TensorFlow module returns the labels that describe them.',
-        tags: ['TypeScript', 'gRPC', 'TensorFlow'],
-        code: 'https://github.com/JuancitoCH/img_clasifyServer',
-      },
-      {
         name: 'Ecommerce API',
         year: '2023',
         text: 'E-commerce backend with a web client and Stripe payments.',
