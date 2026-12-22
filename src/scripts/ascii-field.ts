@@ -3,8 +3,8 @@
 // Cost is bounded: 30 fps cap, paused off-screen or in a hidden tab, grid size derived from the viewport.
 import { getTheme, toggleTheme } from './theme';
 
-const RAMP = ' .:-=+*#%@';
-const STEPS = 8;
+export const RAMP = ' .:-=+*#%@';
+export const STEPS = 8;
 const FPS_GAP = 33;
 
 type RGB = [number, number, number];
@@ -14,17 +14,17 @@ const palette = (from: RGB, to: RGB) =>
   Array.from({ length: STEPS }, (_, i) => `rgb(${mix(from, to, i / (STEPS - 1)).join(',')})`);
 
 // Night: cool moonlight, warm amber where the lantern reaches. Day: ink on paper, with a burnt-orange sun.
-const COOL = { dark: palette([34, 52, 82], [223, 232, 245]), light: palette([214, 212, 204], [24, 32, 60]) };
+export const COOL = { dark: palette([34, 52, 82], [223, 232, 245]), light: palette([214, 212, 204], [24, 32, 60]) };
 // Lit stars get their own cold cyan so a tap clearly reads as "on" (amber stays the lantern's color).
 const STAR = palette([30, 110, 140], [190, 248, 255]);
-const WARM = { dark: palette([122, 84, 34], [255, 196, 118]), light: palette([232, 196, 140], [160, 64, 4]) };
+export const WARM = { dark: palette([122, 84, 34], [255, 196, 118]), light: palette([232, 196, 140], [160, 64, 4]) };
 
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const smooth = (e0: number, e1: number, x: number) => {
+export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+export const smooth = (e0: number, e1: number, x: number) => {
   const t = clamp01((x - e0) / (e1 - e0));
   return t * t * (3 - 2 * t);
 };
-const hash = (x: number, y: number) => {
+export const hash = (x: number, y: number) => {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
@@ -55,8 +55,9 @@ const cloudAt = (nx: number, ny: number, time: number) => {
   }
   return d;
 };
-const ridgeAt = (nx: number, time: number) =>
-  0.6 + 0.09 * Math.sin(nx * 5.2 + time * 0.22) + 0.045 * Math.sin(nx * 13.1 - time * 0.35) + 0.02 * Math.sin(nx * 31 + time * 0.6);
+/** Narrow screens show a shorter stretch of a lower sea: the same waves, cropped instead of squeezed. */
+const ridgeAt = (nx: number, time: number, base: number) =>
+  base + 0.09 * Math.sin(nx * 5.2 + time * 0.22) + 0.045 * Math.sin(nx * 13.1 - time * 0.35) + 0.02 * Math.sin(nx * 31 + time * 0.6);
 
 export interface FieldState {
   /** 0 = dark world, 1 = fully revealed. Driven by the hero scroll timeline. */
@@ -77,6 +78,10 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
   let running = false;
   let visible = true;
   let last = 0;
+  let narrow = false;
+  let zoom = 1;
+  let base = 0.6;
+  let touchTimer = 0;
 
   const pointer = { x: 0, y: 0, active: false };
   const lantern = { x: 0, y: 0, power: 0.55 };
@@ -86,15 +91,20 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
 
   const moon = () => ({ x: W * 0.78, y: H * 0.24, r: Math.min(W, H) * 0.09 });
 
-  const resize = () => {
+  const resize = (force = true) => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Phones fire resize when the address bar hides; resetting the canvas then would flash an empty frame.
+    if (!force && rect.width === W && rect.height === H) return;
+    narrow = rect.width < 640;
+    zoom = narrow ? 0.55 : 1;
+    base = narrow ? 0.68 : 0.6;
+    const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.5);
     W = rect.width;
     H = rect.height;
     canvas.width = Math.max(1, Math.round(W * dpr));
     canvas.height = Math.max(1, Math.round(H * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const font = W < 640 ? 12 : 14;
+    const font = narrow ? 10 : 14;
     ctx.font = `${font}px 'Martian Mono Variable', ui-monospace, monospace`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -111,7 +121,7 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
   };
 
   const isStar = (x: number, y: number, time: number) =>
-    x >= 0 && y >= 0 && x < cols && y < rows && hash(x, y) > 0.986 && ((y + 0.5) * ch) / H < ridgeAt(((x + 0.5) * cw) / W, time) - 0.02;
+    x >= 0 && y >= 0 && x < cols && y < rows && hash(x, y) > 0.986 && ((y + 0.5) * ch) / H < ridgeAt((((x + 0.5) * cw) / W) * zoom, time, base) - 0.02;
 
   /** tone: 0 = cool ramp, 1 = warm ramp, 2 = lit-star cyan. */
   const push = (x: number, y: number, level: number, tone: 0 | 1 | 2, g: number) => {
@@ -145,9 +155,11 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
         const px = (x + 0.5) * cw;
         const nx = px / W;
 
-        const ridge = ridgeAt(nx, time);
+        const wx = nx * zoom;
+        const ridge = ridgeAt(wx, time, base);
         // The world is revealed from the moon (right) toward the left as the visitor scrolls.
-        const reveal = clamp01(P * 1.5 - (1 - nx) * 0.5);
+        // Narrow screens have no pointer to light the sea, so it starts mostly visible.
+        const reveal = narrow ? clamp01(P * 1.9 + 0.2 - (1 - nx) * 0.15) : clamp01(P * 1.5 - (1 - nx) * 0.5);
 
         let v = 0;
         if (ny < ridge) {
@@ -157,7 +169,7 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
         } else {
           const depth = ny - ridge;
           v = (0.16 + 0.5 * smooth(0, 0.35, depth)) * smooth(0, 0.02, depth);
-          v += 0.12 * Math.sin(nx * 38 + ny * 22 + time * 1.3) * smooth(0.02, 0.2, depth);
+          v += (narrow ? 0.2 : 0.12) * Math.sin(wx * 38 + ny * 22 + time * 1.3) * smooth(0.02, 0.2, depth);
           if (depth < 0.018) v = Math.max(v, 0.55);
           v *= reveal;
         }
@@ -287,7 +299,18 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
     else lit.set(key, { x: h.x, y: h.y, t0: performance.now() / 1000 });
     redraw();
   };
+  // Touch has no hover: a tap brings the lantern to the finger for a moment.
+  const onTouch = (e: PointerEvent) => {
+    if (e.pointerType !== 'touch') return;
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = true;
+    clearTimeout(touchTimer);
+    touchTimer = window.setTimeout(() => (pointer.active = false), 1600);
+  };
   canvas.style.pointerEvents = 'auto';
+  canvas.addEventListener('pointerdown', onTouch);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('click', onClick);
   document.addEventListener('themechange', redraw);
@@ -296,12 +319,16 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
   io.observe(canvas);
 
   const onResize = () => {
+    resize(false);
+    redraw();
+  };
+  const onFonts = () => {
     resize();
     redraw();
   };
   window.addEventListener('resize', onResize);
   // Fonts load after first paint; redraw so glyph shapes match.
-  document.fonts?.ready.then(onResize);
+  document.fonts?.ready.then(onFonts);
   resize();
 
   return {
@@ -333,6 +360,8 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      clearTimeout(touchTimer);
+      canvas.removeEventListener('pointerdown', onTouch);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('click', onClick);
       document.removeEventListener('themechange', redraw);

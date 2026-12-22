@@ -6,7 +6,7 @@ export const es = {
     description:
       'Ingeniero backend y de soluciones con IA. Automatización que devuelve horas, AWS serverless y desarrollo asistido por IA. Abierto a trabajo remoto.',
   },
-  nav: { open: 'Abierto a trabajo remoto', cv: 'CV (PDF)', contact: 'Contacto', switchLabel: 'EN', switchAria: 'Read this site in English', themeAria: 'Cambiar entre tema oscuro y claro', themeLight: 'Claro', themeDark: 'Oscuro' },
+  nav: { open: 'Abierto a trabajo remoto', work: 'Experiencia', cv: 'CV', cvNote: ' (PDF)', contact: 'Contacto', switchLabel: 'EN', switchAria: 'Read this site in English', themeAria: 'Cambiar entre tema oscuro y claro', themeLight: 'Claro', themeDark: 'Oscuro' },
   hero: {
     kicker: 'Portafolio · 2026',
     role: 'Backend & AI Solutions Engineer',
@@ -18,14 +18,15 @@ export const es = {
     items: [
       { k: '5 años', v: 'de desarrollo, 3 en producción internacional' },
       { k: 'Backend + IA', v: 'TypeScript, Node.js, Python y AWS serverless' },
-      { k: '~97 h/día', v: 'de trabajo manual automatizado en un solo proyecto' },
+      { k: '2.000 casos', v: 'procesados por día en una automatización: ~97 horas de trabajo manual menos' },
       { k: 'Remoto', v: 'Tucumán, Argentina · español e inglés (B2)' },
     ],
   },
   ch1: {
     label: '01 · Horas devueltas',
     title: ['Automatizar lo que ', 'nadie quería', ' hacer.'],
-    unit: 'h/día',
+    unit: 'horas de trabajo manual ahorradas por día',
+    math: '2.000 expedientes diarios: de 3 minutos a 5 segundos cada uno.',
     lead: 'Dos automatizaciones críticas en TechBite / Savvy que cambiaron el trabajo diario de un equipo.',
     barsAria: 'Tiempo por registro: antes 3 minutos, ahora 5 segundos',
     before: 'Antes · 3 min',

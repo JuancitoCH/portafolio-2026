@@ -16,7 +16,7 @@ Sitio personal, bilingüe (ES en `/`, EN en `/en/`). Objetivo: mostrar experienc
 - `src/data/cv.ts` — datos del sitio extraídos de `contexto/`.
 
 ## Reglas
-- Las animaciones de scroll viven en `src/scripts/motion.ts`, dentro de `gsap.matchMedia`; con `prefers-reduced-motion` el contenido debe verse completo y estático. Los canvas y el tema tienen su propio script (`ascii-field`, `sigil`, `inventory`, `theme`).
+- Las animaciones de scroll viven en `src/scripts/motion.ts`, dentro de `gsap.matchMedia`; con `prefers-reduced-motion` el contenido debe verse completo y estático. Los canvas y el tema tienen su propio script (`ascii-field`, `horizon`, `sigil`, `inventory`, `theme`).
 - CSP como `<meta>` en `src/layouts/Base.astro`: un origen externo o script inline nuevo exige cambiarla a propósito.
 - El estado inicial "oculto" lo pone JS, nunca CSS (si JS falla, el contenido se ve).
 - Accesibilidad: un solo `h1`, contraste AA, SVG decorativos con `aria-hidden`.

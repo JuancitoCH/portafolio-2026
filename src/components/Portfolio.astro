@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { profile, stackGroups, stackColors, stackBasic, wires, nodes } from '../data/cv';
+import { profile, stackGroups, stackColors, stackBasic, wires, nodes, wiresTall, nodesTall } from '../data/cv';
 import type { StackGroup } from '../data/cv';
 import type { Copy } from '../i18n/es';
 
@@ -8,6 +8,10 @@ interface Props { c: Copy }
 const { c } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const cvHref = `${base}/${profile.cvPdf}`;
+const diagrams = [
+  { kind: 'wide', box: '0 0 960 420', wires, nodes },
+  { kind: 'tall', box: '0 0 360 426', wires: wiresTall, nodes: nodesTall },
+];
 const year = new Date().getFullYear();
 const groupKeys = Object.keys(stackGroups) as StackGroup[];
 const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
@@ -18,7 +22,8 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
     <a class="brand" href="#top" aria-label={profile.name}>J<span>.</span>S</a>
     <p class="status"><i aria-hidden="true"></i>{c.nav.open}</p>
     <nav aria-label="Principal">
-      <a class="btn ghost" href={cvHref} download>{c.nav.cv}</a>
+      <a class="btn ghost nav-work" href="#trayectoria">{c.nav.work}</a>
+      <a class="btn ghost" href={cvHref} download>{c.nav.cv}<span class="cv-note">{c.nav.cvNote}</span></a>
       <a class="btn" href="#contacto">{c.nav.contact}</a>
       <button type="button" class="btn ghost theme-btn" aria-pressed="false" aria-label={c.nav.themeAria} data-to-light={c.nav.themeLight} data-to-dark={c.nav.themeDark}>{c.nav.themeLight}</button>
       <a class="lang" href={c.hrefs.alt} lang={c.lang === 'es' ? 'en' : 'es'} aria-label={c.nav.switchAria}>{c.nav.switchLabel}</a>
@@ -51,13 +56,36 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </dl>
     </section>
 
+    <section class="chapter trail" id="trayectoria" data-bg="--ember">
+      <div class="trail-track">
+        <div class="trail-title">
+          <h2 class="display">{c.trail.title[0]}<br />{c.trail.title[1]}</h2>
+        </div>
+        {c.trail.items.map((t) => (
+          <article class="card">
+            <p class="when">{t.when}</p>
+            <div>
+              <h3>{t.title}</h3>
+              <p class="label">{t.where}</p>
+            </div>
+            <p>{t.text}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
     <section class="chapter" id="horas" data-bg="--deep">
       <h2 class="display">{c.ch1.title[0]}<span class="accent">{c.ch1.title[1]}</span>{c.ch1.title[2]}</h2>
-      <div class="big-number"><span class="count" data-to="97">97</span><small class="label"> {c.ch1.unit}</small></div>
-      <p class="lead">{c.ch1.lead}</p>
-      <div class="bars" aria-label={c.ch1.barsAria}>
-        <div class="bar slow"><span class="label">{c.ch1.before}</span><i></i></div>
-        <div class="bar fast"><span class="label">{c.ch1.after}</span><i></i></div>
+      <div class="hours">
+        <p class="hours-total"><span class="big-number"><span class="count" data-to="97">97</span></span> <span class="hours-unit">{c.ch1.unit}</span></p>
+        <div>
+          <p class="lead">{c.ch1.lead}</p>
+          <p class="hours-math">{c.ch1.math}</p>
+          <div class="bars" role="img" aria-label={c.ch1.barsAria}>
+            <div class="bar slow"><span class="label">{c.ch1.before}</span><i></i></div>
+            <div class="bar fast"><span class="label">{c.ch1.after}</span><i></i></div>
+          </div>
+        </div>
       </div>
       <div class="cases">
         {c.ch1.cases.map((k) => (
@@ -73,16 +101,20 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
+    <canvas class="horizon" aria-hidden="true"></canvas>
+
     <section class="chapter" id="nube" data-bg="--night">
       <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
       <p class="lead">{c.ch2.lead}</p>
-      <div class="cloud-wrap"><svg class="cloud" viewBox="0 0 960 420" role="img" aria-label={c.ch2.aria}>
-        {wires.map((d) => <path class="wire" d={d} />)}
-        {wires.map((d) => <path class="pulse" d={d} />)}
-        {nodes.map((n) => (
-          <g class="node"><rect x={n.x} y={n.y} width="160" height="56" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
-        ))}
-      </svg></div>
+      {diagrams.map((g) => (
+        <svg class={`cloud ${g.kind}`} viewBox={g.box} role="img" aria-label={c.ch2.aria}>
+          {g.wires.map((d) => <path class="wire" d={d} />)}
+          {g.wires.map((d) => <path class="pulse" d={d} />)}
+          {g.nodes.map((n) => (
+            <g class="node"><rect x={n.x} y={n.y} width="160" height="56" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
+          ))}
+        </svg>
+      ))}
     </section>
 
     <section class="chapter" id="ia" data-bg="--deep">
@@ -95,6 +127,8 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       </div>
     </section>
 
+    <canvas class="horizon" aria-hidden="true"></canvas>
+
     <section class="chapter" id="proyectos" data-bg="--night">
       <h2 class="display">{c.projects.title[0]}<span class="accent">{c.projects.title[1]}</span>{c.projects.title[2]}</h2>
       <p class="lead">{c.projects.lead}</p>
@@ -103,7 +137,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
           <article class={`project${'featured' in p && p.featured ? ' featured' : ''}`}>
             <header>
               <span class="label">{p.year}{'featured' in p && p.featured ? ` · ${c.projects.featured}` : ''}</span>
-              <h3>{p.name}</h3>
+              <h3>{p.name.split('_').map((part, i) => <>{i > 0 && <>_<wbr /></>}{part}</>)}</h3>
             </header>
             <p>{p.text}</p>
             <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>
@@ -111,24 +145,6 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
               {'demo' in p && p.demo && <a href={p.demo} rel="noopener noreferrer" target="_blank">{c.projects.demo} ↗</a>}
               <a href={p.code} rel="noopener noreferrer" target="_blank">{c.projects.code} ↗</a>
             </p>
-          </article>
-        ))}
-      </div>
-    </section>
-
-    <section class="chapter trail" id="trayectoria" data-bg="--ember">
-      <div class="trail-track">
-        <div class="trail-title">
-          <h2 class="display">{c.trail.title[0]}<br />{c.trail.title[1]}</h2>
-        </div>
-        {c.trail.items.map((t) => (
-          <article class="card">
-            <p class="when">{t.when}</p>
-            <div>
-              <h3>{t.title}</h3>
-              <p class="label">{t.where}</p>
-            </div>
-            <p>{t.text}</p>
           </article>
         ))}
       </div>
@@ -160,6 +176,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
     </section>
 
     <section class="chapter contact" id="contacto" data-bg="--deep">
+      <canvas class="horizon scene" data-moon aria-hidden="true"></canvas>
       <h2 class="display">{c.contact.title[0]}<span class="accent">{c.contact.title[1]}</span>{c.contact.title[2]}</h2>
       <div class="links">
         <a href={`mailto:${profile.email}`}>{c.contact.email}</a>

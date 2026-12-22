@@ -7,7 +7,7 @@ export const en: Copy = {
     description:
       'Backend and AI solutions engineer. Automation that gives hours back, serverless AWS and AI-assisted engineering. Open to remote work.',
   },
-  nav: { open: 'Open to remote work', cv: 'CV (PDF)', contact: 'Contact', switchLabel: 'ES', switchAria: 'Leer este sitio en español', themeAria: 'Switch between dark and light theme', themeLight: 'Light', themeDark: 'Dark' },
+  nav: { open: 'Open to remote work', work: 'Experience', cv: 'CV', cvNote: ' (PDF)', contact: 'Contact', switchLabel: 'ES', switchAria: 'Leer este sitio en español', themeAria: 'Switch between dark and light theme', themeLight: 'Light', themeDark: 'Dark' },
   hero: {
     kicker: 'Portfolio · 2026',
     role: 'Backend & AI Solutions Engineer',
@@ -19,14 +19,15 @@ export const en: Copy = {
     items: [
       { k: '5 years', v: 'of development, 3 in international production' },
       { k: 'Backend + AI', v: 'TypeScript, Node.js, Python and serverless AWS' },
-      { k: '~97 h/day', v: 'of manual work automated in a single project' },
+      { k: '2,000 cases', v: 'processed a day by one automation: ~97 fewer hours of manual work' },
       { k: 'Remote', v: 'Tucumán, Argentina · Spanish and English (B2)' },
     ],
   },
   ch1: {
     label: '01 · Hours given back',
     title: ['Automating what ', 'nobody wanted', ' to do.'],
-    unit: 'h/day',
+    unit: 'hours of manual work saved per day',
+    math: '2,000 case files a day: from 3 minutes to 5 seconds each.',
     lead: 'Two critical automations at TechBite / Savvy that changed a team’s daily work.',
     barsAria: 'Time per record: before 3 minutes, now 5 seconds',
     before: 'Before · 3 min',

@@ -62,7 +62,7 @@ export function createSigil(canvas: HTMLCanvasElement, state: SigilState, animat
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, rect.width < 400 ? 2 : 1.5);
     W = rect.width;
     H = rect.height;
     canvas.width = Math.max(1, Math.round(W * dpr));

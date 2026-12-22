@@ -43,6 +43,24 @@ export const wires = [
   'M680 210 H720 V310 H760',
 ];
 
+/** Same diagram stacked vertically, readable on a phone without sideways scrolling. */
+export const wiresTall = [
+  'M90 58 V120',
+  'M90 176 V210 H180 V244',
+  'M270 58 V210 H180 V244',
+  'M180 300 V334 H90 V368',
+  'M180 300 V334 H270 V368',
+];
+
+export const nodesTall = [
+  { x: 10, y: 2, label: 'EventBridge' },
+  { x: 190, y: 2, label: 'API Gateway' },
+  { x: 10, y: 120, label: 'SQS' },
+  { x: 100, y: 244, label: 'Lambda' },
+  { x: 10, y: 368, label: 'DynamoDB' },
+  { x: 190, y: 368, label: 'SNS' },
+];
+
 export const nodes = [
   { x: 40, y: 72, label: 'EventBridge' },
   { x: 40, y: 292, label: 'API Gateway' },

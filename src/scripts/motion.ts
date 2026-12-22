@@ -4,6 +4,7 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { createAsciiField } from './ascii-field';
+import { createHorizon } from './horizon';
 import { createLantern } from './lantern';
 import { createSigil } from './sigil';
 
@@ -57,7 +58,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
   // Scrolling the hero reveals the rest of the world, from the moon toward the left.
   gsap
-    .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=100%', pin: true, scrub: 0.25 } })
+    .timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=100%', pin: true, scrub: 0.25, refreshPriority: 2 } })
     .to('.hint', { autoAlpha: 0, duration: 0.15 }, 0)
     .to(field, { progress: 1, ease: 'none', duration: 1 }, 0);
 
@@ -92,10 +93,11 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     const to = Number(counter.dataset.to);
     const o = { v: 0 };
     counter.textContent = '0';
+    // Runs once on its own: tied to scroll it could stop on a number that is not the real one.
     gsap.to(o, {
-      v: to, ease: 'none', snap: { v: 1 },
+      v: to, ease: 'power2.out', duration: 1.4, snap: { v: 1 },
       onUpdate: () => (counter.textContent = String(o.v)),
-      scrollTrigger: { trigger: '#horas', start: 'top 60%', end: 'center 40%', scrub: 0.6 },
+      scrollTrigger: { trigger: '.hours', start: 'top 80%', once: true },
     });
   }
   gsap.from('.bar i', {
@@ -104,14 +106,17 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   });
 
   // ---- Capítulo 2: diagrama que se dibuja ----
-  gsap.set('.cloud .wire', { drawSVG: '0%' });
-  gsap.set('.cloud .pulse', { autoAlpha: 0 });
-  gsap.set('.cloud .node', { autoAlpha: 0, scale: 0.8, transformOrigin: '50% 50%' });
+  // Only the diagram on screen (wide or stacked) is animated; the hidden one stays complete.
+  const cloud = gsap.utils.toArray<SVGSVGElement>('.cloud').find((el) => getComputedStyle(el).display !== 'none')!;
+  const part = (name: string) => cloud.querySelectorAll(name);
+  gsap.set(part('.wire'), { drawSVG: '0%' });
+  gsap.set(part('.pulse'), { autoAlpha: 0 });
+  gsap.set(part('.node'), { autoAlpha: 0, scale: 0.8, transformOrigin: '50% 50%' });
   gsap
-    .timeline({ scrollTrigger: { trigger: '.cloud', start: 'top 92%', end: 'top 45%', scrub: 0.3 } })
-    .to('.cloud .node', { autoAlpha: 1, scale: 1, stagger: 0.12, duration: 0.3 })
-    .to('.cloud .wire', { drawSVG: '100%', stagger: 0.12, ease: 'none', duration: 0.4 }, 0.2)
-    .to('.cloud .pulse', { autoAlpha: 1, duration: 0.2 });
+    .timeline({ scrollTrigger: { trigger: cloud, start: 'top 92%', end: 'top 45%', scrub: 0.3 } })
+    .to(part('.node'), { autoAlpha: 1, scale: 1, stagger: 0.12, duration: 0.3 })
+    .to(part('.wire'), { drawSVG: '100%', stagger: 0.12, ease: 'none', duration: 0.4 }, 0.2)
+    .to(part('.pulse'), { autoAlpha: 1, duration: 0.2 });
 
   // ---- Resumen, casos y proyectos: entran escalonados ----
   const reveal = (targets: string, trigger: string) =>
@@ -129,15 +134,12 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     scrollTrigger: { trigger: '.tree', start: 'top 75%', end: 'bottom 55%', scrub: 0.6 },
   });
 
-  // ---- Capítulo 4: trayectoria horizontal ----
-  const track = document.querySelector<HTMLElement>('.trail-track');
-  if (track) {
-    gsap.to(track, {
-      x: () => -(track.scrollWidth - window.innerWidth),
-      ease: 'none',
-      scrollTrigger: { trigger: '#trayectoria', pin: true, scrub: 0.8, end: () => '+=' + track.scrollWidth, invalidateOnRefresh: true },
-    });
-  }
+  // ---- Horizontes: el mar sube al llegar a cada uno ----
+  const horizons = gsap.utils.toArray<HTMLCanvasElement>('.horizon').map((el) => {
+    const swell = { rise: 0 };
+    gsap.to(swell, { rise: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 45%', scrub: 0.4 } });
+    return createHorizon(el, swell, true);
+  });
 
   // ---- Herramientas: el círculo se arma con el scroll y las escuelas entran una a una ----
   const sigilCanvas = document.querySelector<HTMLCanvasElement>('.sigil');
@@ -163,10 +165,29 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     document.removeEventListener('themechange', onThemeChange);
     world?.destroy();
     sigil?.destroy();
+    horizons.forEach((h) => h.destroy());
     gsap.ticker.remove(tick);
     lenis.destroy();
     split.revert();
   };
+});
+
+// Career: sideways and pinned on wide screens, a plain vertical list on small ones (see the 860px rule in global.css).
+mm.add('(prefers-reduced-motion: no-preference) and (min-width: 861px)', () => {
+  const track = document.querySelector<HTMLElement>('.trail-track');
+  if (!track) return;
+  const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+  gsap.to(track, {
+    x: () => -distance(),
+    ease: 'none',
+    // Created after the triggers below it on the page, so it must be measured before them.
+    scrollTrigger: { trigger: '#trayectoria', pin: true, scrub: 0.3, end: () => '+=' + distance(), invalidateOnRefresh: true, refreshPriority: 1 },
+  });
+});
+mm.add('(prefers-reduced-motion: no-preference) and (max-width: 860px)', () => {
+  gsap.utils.toArray<HTMLElement>('.card').forEach((card) => {
+    gsap.from(card, { autoAlpha: 0, y: 40, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 85%' } });
+  });
 });
 
 // Reduced motion: one complete, static frame of the world. No loop, no lantern, no scroll hijack.
@@ -177,8 +198,10 @@ mm.add('(prefers-reduced-motion: reduce)', () => {
   world.renderOnce();
   const sigilCanvas = document.querySelector<HTMLCanvasElement>('.sigil');
   const sigil = sigilCanvas ? createSigil(sigilCanvas, { assemble: 1 }, false) : null;
+  const horizons = gsap.utils.toArray<HTMLCanvasElement>('.horizon').map((el) => createHorizon(el, { rise: 1 }, false));
   return () => {
     world.destroy();
+    horizons.forEach((h) => h.destroy());
     sigil?.destroy();
   };
 });

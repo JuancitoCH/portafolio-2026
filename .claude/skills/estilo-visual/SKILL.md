@@ -16,6 +16,8 @@ Direction: the page is a night drawn only in text characters; the visitor carrie
 
 ## Interactions (each in its own script)
 - `ascii-field.ts`: hero world. Click a star to light it (cyan, halo, constellation lines); click the moon to toggle the theme. Light theme turns the moon into a sun and adds drifting ASCII clouds.
+- `horizon.ts`: the same sea as strips between chapters (`.horizon`) and, with `data-moon`, the closing scene in contact. Wave size is in pixels so phones show the same waves.
+- Touch: a tap on the hero brings the lantern to the finger; canvases disable the tap highlight (it would flash the whole screen).
 - `theme.ts`: `getTheme/setTheme/toggleTheme`, persists to `localStorage('theme')`, emits `themechange`. The inline head script in `Base.astro` applies it before paint and is allowed by hash in the CSP; change that script and the hash updates by itself.
 - `sigil.ts` + `inventory.ts`: rune circle for the stack (one ring per group, one arc per tool, 55 tools from the CV). Awakened state lives in `inventory.ts`; events `runes:toggle`, `runes:hover`, `runes:request`.
 - `lantern.ts`: fine pointers only.
@@ -25,7 +27,7 @@ One ASCII family: `.btn`, `.grim-all`, `.school-btn`, `.contact a` render `[ lab
 
 ## Rules
 - Decorative canvases are `aria-hidden`; all meaningful text is real DOM text.
-- Canvas cost stays bounded: 30 fps cap, paused off-screen or in a hidden tab, DPR capped at 1.5.
+- Canvas cost stays bounded: 30 fps cap, paused off-screen or in a hidden tab, DPR capped at 1.5 (2 on narrow canvases).
 - All scroll animation lives in `src/scripts/motion.ts` inside `gsap.matchMedia`. With `prefers-reduced-motion` the world renders as one static frame, the rune circle is static and complete, and content is fully visible.
 - Initial hidden state is set by JS, never CSS. Animate containers, not items that have CSS transitions.
 - One h1, AA contrast in both themes, no phone number published.
