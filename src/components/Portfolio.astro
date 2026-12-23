@@ -125,6 +125,10 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
             <div class="race-board" hidden>
               <p data-lane="manual"><span>{c.ch1.race.manual}</span><i aria-hidden="true"></i><b>0</b></p>
               <p data-lane="auto"><span>{c.ch1.race.auto}</span><i aria-hidden="true"></i><b>0</b></p>
+              <div class="race-more">
+                <label class="check"><input type="checkbox" class="race-speed" /><span>{c.ch1.race.speed}</span></label>
+                <button type="button" class="btn ghost race-reset">{c.ch1.race.reset}</button>
+              </div>
             </div>
           </div>
         </div>
@@ -236,6 +240,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
           <p class="fit-actions">
             <button type="submit" class="btn">{c.stack.fit.run}</button>
             <button type="button" class="btn ghost fit-sample">{c.stack.fit.sample}</button>
+            <button type="button" class="btn ghost fit-clear" hidden>{c.stack.fit.clear}</button>
           </p>
         </form>
         <div class="fit-result" aria-live="polite"></div>
@@ -283,10 +288,17 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
   <dialog class="term" aria-label={c.term.title} data-lenis-prevent>
     <header><p>{c.term.title}</p><button type="button" class="btn ghost term-close">{c.term.close}</button></header>
     <div class="term-log" role="log" tabindex="0" aria-label={c.term.title}></div>
-    <p class="term-chips">{c.term.chips.map((k) => <button type="button" class="btn ghost" data-cmd={k}>{k}</button>)}</p>
+    <div class="term-menu" hidden>
+      <ul role="listbox" id="term-list" aria-label={c.term.menu}></ul>
+      <p aria-hidden="true">{c.term.keys}</p>
+    </div>
+    <p class="term-chips">
+      <button type="button" class="btn ghost term-slash" aria-label={c.term.menu}>/</button>
+      {['experience', 'projects', 'stack', 'contact', 'offer'].map((k) => <button type="button" class="btn ghost" data-cmd={`/${k}`}>{k}</button>)}
+    </p>
     <form>
       <span aria-hidden="true">&gt;</span>
-      <input type="text" aria-label={c.term.input} placeholder={c.term.input} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="300" />
+      <input type="text" role="combobox" aria-expanded="false" aria-controls="term-list" aria-autocomplete="list" aria-label={c.term.input} placeholder={c.term.input} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="300" />
       <button type="submit" class="btn">{c.term.run}</button>
     </form>
   </dialog>

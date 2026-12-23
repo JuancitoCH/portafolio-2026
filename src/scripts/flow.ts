@@ -67,4 +67,11 @@ async function play(source: Source) {
   }
 }
 
-buttons.forEach((b) => b.addEventListener('click', () => void play(b.dataset.source as Source)));
+buttons.forEach((b) =>
+  b.addEventListener('click', async () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const mine = run + 1;
+    await play(b.dataset.source as Source);
+    if (run === mine) b.setAttribute('aria-pressed', 'false');
+  }),
+);
