@@ -68,6 +68,21 @@ document.addEventListener('runes:request', (e) => {
   set(g, i, !lit[g]![i], { x, y });
 });
 
+// Leave exactly these tools awake (used by the job offer comparison and the terminal; no names = all of them).
+document.addEventListener('runes:show', (e) => {
+  const names = (e as CustomEvent<string[] | undefined>).detail;
+  const on: Array<[number, number]> = [];
+  const off: Array<[number, number]> = [];
+  runes.forEach((list, g) =>
+    list.forEach((btn, i) => {
+      const want = !names || names.includes(btn.dataset.name!);
+      if (want !== lit[g]![i]) (want ? on : off).push([g, i]);
+    }),
+  );
+  off.forEach(([g, i]) => set(g, i, false));
+  wave(on, true);
+});
+
 // Highlight the rune the canvas is pointing at.
 let hot: HTMLElement | null = null;
 document.addEventListener('runes:hover', (e) => {
@@ -78,3 +93,5 @@ document.addEventListener('runes:hover', (e) => {
 });
 
 refresh();
+
+export {};

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { readFileSync } from 'node:fs';
 import { profile, stackGroups, stackColors, stackBasic, wires, nodes, wiresTall, nodesTall } from '../data/cv';
 import type { StackGroup } from '../data/cv';
 import type { Copy } from '../i18n/es';
@@ -12,16 +13,44 @@ const diagrams = [
   { kind: 'wide', box: '0 0 960 420', wires, nodes },
   { kind: 'tall', box: '0 0 360 426', wires: wiresTall, nodes: nodesTall },
 ];
+const repo = 'https://github.com/JuancitoCH/portafolio-2026/blob/main/';
+/** Real excerpts of the context files, read at build time so the page never drifts from the repo. */
+const excerpt = (file: string, heading: string) => {
+  const part = readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split(/^(?=## )/m).find((p) => p.startsWith(heading));
+  if (!part) throw new Error(`${file}: heading "${heading}" not found`);
+  return part.trim();
+};
+const openFiles: Record<string, { path: string; lang: string; text: string }> = {
+  'estilo-visual/SKILL.md': { path: '.claude/skills/estilo-visual/SKILL.md', lang: 'en', text: excerpt('.claude/skills/estilo-visual/SKILL.md', '## Rules') },
+  'CLAUDE.md': { path: 'CLAUDE.md', lang: 'es', text: excerpt('CLAUDE.md', '## Cómo trabajamos') },
+};
+const rail = [
+  ['top', c.lang === 'es' ? 'Inicio' : 'Start'],
+  ['resumen', c.snapshot.label],
+  ['trayectoria', c.nav.work],
+  ['horas', c.ch1.label.slice(5)],
+  ['nube', c.lang === 'es' ? 'Nube' : 'Cloud'],
+  ['ia', c.ch3.label.slice(5)],
+  ['proyectos', c.projects.label.slice(5)],
+  ['stack', c.stack.label],
+  ['contacto', c.nav.contact],
+] as const;
+// Copy the scripts need. A JSON data block never runs, so the CSP stays closed.
+const uiCopy = JSON.stringify({
+  race: c.ch1.race, steps: c.ch2.sim.steps, fit: c.stack.fit, contact: c.contact, term: c.term,
+  groups: c.stack.groups, email: profile.email, cv: cvHref, alt: c.hrefs.alt,
+}).replace(/</g, '\\u003c');
 const year = new Date().getFullYear();
 const groupKeys = Object.keys(stackGroups) as StackGroup[];
 const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
 ---
 
 <Base title={c.meta.title} description={c.meta.description} lang={c.lang as 'es' | 'en'} altHref={c.hrefs.alt}>
+  <a class="skip" href="#resumen">{c.nav.skip}</a>
   <header class="topbar">
     <a class="brand" href="#top" aria-label={profile.name}>J<span>.</span>S</a>
     <p class="status"><i aria-hidden="true"></i>{c.nav.open}</p>
-    <nav aria-label="Principal">
+    <nav aria-label={c.nav.aria}>
       <a class="btn ghost nav-work" href="#trayectoria">{c.nav.work}</a>
       <a class="btn ghost" href={cvHref} download>{c.nav.cv}<span class="cv-note">{c.nav.cvNote}</span></a>
       <a class="btn" href="#contacto">{c.nav.contact}</a>
@@ -29,6 +58,10 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
       <a class="lang" href={c.hrefs.alt} lang={c.lang === 'es' ? 'en' : 'es'} aria-label={c.nav.switchAria}>{c.nav.switchLabel}</a>
     </nav>
   </header>
+
+  <nav class="rail" aria-label={c.nav.rail}>
+    {rail.map(([id, name]) => <a href={`#${id}`}><span>{name}</span></a>)}
+  </nav>
 
   <main>
     <section class="hero" id="top" data-bg="--night">
@@ -69,6 +102,7 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
               <p class="label">{t.where}</p>
             </div>
             <p>{t.text}</p>
+            {'points' in t && t.points && <ul class="points">{t.points.map((p) => <li>{p}</li>)}</ul>}
           </article>
         ))}
       </div>
@@ -84,6 +118,14 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
           <div class="bars" role="img" aria-label={c.ch1.barsAria}>
             <div class="bar slow"><span class="label">{c.ch1.before}</span><i></i></div>
             <div class="bar fast"><span class="label">{c.ch1.after}</span><i></i></div>
+          </div>
+          <div class="race" data-js hidden>
+            <button type="button" class="btn race-btn">{c.ch1.race.start}</button>
+            <p class="race-note">{c.ch1.race.note}</p>
+            <div class="race-board" hidden>
+              <p data-lane="manual"><span>{c.ch1.race.manual}</span><i aria-hidden="true"></i><b>0</b></p>
+              <p data-lane="auto"><span>{c.ch1.race.auto}</span><i aria-hidden="true"></i><b>0</b></p>
+            </div>
           </div>
         </div>
       </div>
@@ -106,15 +148,30 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
     <section class="chapter" id="nube" data-bg="--night">
       <h2 class="display">{c.ch2.title[0]}<span class="accent">{c.ch2.title[1]}</span>{c.ch2.title[2]}</h2>
       <p class="lead">{c.ch2.lead}</p>
-      {diagrams.map((g) => (
-        <svg class={`cloud ${g.kind}`} viewBox={g.box} role="img" aria-label={c.ch2.aria}>
-          {g.wires.map((d) => <path class="wire" d={d} />)}
-          {g.wires.map((d) => <path class="pulse" d={d} />)}
-          {g.nodes.map((n) => (
-            <g class="node"><rect x={n.x} y={n.y} width="160" height="56" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
-          ))}
-        </svg>
-      ))}
+      <div class="lab">
+        <div class="sim" data-js hidden>
+          <h3>{c.ch2.sim.title}</h3>
+          <p class="sim-note">{c.ch2.sim.note}</p>
+          <div class="sim-controls">
+            <button type="button" class="btn ghost" data-source="schedule">{c.ch2.sim.schedule}</button>
+            <button type="button" class="btn ghost" data-source="http">{c.ch2.sim.http}</button>
+          </div>
+          <label class="check"><input type="checkbox" class="sim-fail" /><span>{c.ch2.sim.fail}</span></label>
+        </div>
+        <div class="diagrams">
+        {diagrams.map((g) => (
+          <svg class={`cloud ${g.kind}`} viewBox={g.box} preserveAspectRatio="xMinYMid meet" role="img" aria-label={c.ch2.aria}>
+            {g.wires.map((d) => <path class="wire" d={d} />)}
+            {g.wires.map((d) => <path class="pulse" d={d} />)}
+            <text class="packet" aria-hidden="true">@</text>
+            {g.nodes.map((n) => (
+              <g class="node" data-node={n.label}><rect x={n.x} y={n.y} width="160" height="56" /><text x={n.x + 80} y={n.y + 28}>{n.label}</text></g>
+            ))}
+          </svg>
+        ))}
+        </div>
+        <div class="sim-log" role="log" aria-label={c.ch2.sim.title} data-js hidden><p>{c.ch2.sim.idle}</p></div>
+      </div>
     </section>
 
     <section class="chapter" id="ia" data-bg="--deep">
@@ -123,7 +180,23 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
           <h2 class="display">{c.ch3.title[0]}<span class="accent">{c.ch3.title[1]}</span>{c.ch3.title[2]}</h2>
           <p class="lead">{c.ch3.lead}</p>
         </div>
-        <pre class="tree" aria-label={c.ch3.treeAria} set:html={c.ch3.tree.map((l) => `<span class="tl">${l}</span>`).join('\n')}></pre>
+        <div>
+          <div class="tree" role="group" aria-label={c.ch3.treeAria}>
+            {c.ch3.tree.map((line) => {
+              const name = line.trim();
+              const file = openFiles[name];
+              const depth = `--d: ${(line.length - line.trimStart().length) / 2}`;
+              return file ? (
+                <details class="tl" name="context" style={depth}>
+                  <summary>{name}</summary>
+                  <pre lang={file.lang} tabindex="0">{file.text}</pre>
+                  <a href={repo + file.path} rel="noopener noreferrer" target="_blank">{c.ch3.treeMore} ↗</a>
+                </details>
+              ) : <p class="tl" style={depth}>{name}{name === 'cv.md' && <span> {c.ch3.treePrivate}</span>}</p>;
+            })}
+          </div>
+          <p class="tree-note">{c.ch3.treeNote}</p>
+        </div>
       </div>
     </section>
 
@@ -152,6 +225,21 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
 
     <section class="chapter grimoire" id="stack" data-bg="--night">
       <h2 class="display">{c.stack.label}</h2>
+      <div class="fit" id="oferta" data-js hidden>
+        <div>
+          <h3>{c.stack.fit.title}</h3>
+          <p>{c.stack.fit.lead}</p>
+        </div>
+        <form class="fit-form">
+          <label class="label" for="offer">{c.stack.fit.label}</label>
+          <textarea id="offer" rows="5" maxlength="20000" placeholder={c.stack.fit.placeholder} data-lenis-prevent></textarea>
+          <p class="fit-actions">
+            <button type="submit" class="btn">{c.stack.fit.run}</button>
+            <button type="button" class="btn ghost fit-sample">{c.stack.fit.sample}</button>
+          </p>
+        </form>
+        <div class="fit-result" aria-live="polite"></div>
+      </div>
       <p class="lead">{c.stack.lead}</p>
       <div class="grim">
         <div class="sigil-wrap">
@@ -183,14 +271,36 @@ const totalTools = groupKeys.reduce((n, g) => n + stackGroups[g].length, 0);
         <a href={profile.linkedin} rel="noopener noreferrer">LinkedIn</a>
         <a href={profile.github} rel="noopener noreferrer">GitHub</a>
         <a href={cvHref} download>{c.contact.cv}</a>
+        <button type="button" class="copy-btn" data-js hidden>{c.contact.copy}</button>
       </div>
+      <p class="clock">{c.contact.clock}</p>
+      <p class="copy-status" role="status"></p>
     </section>
   </main>
   <footer>© {year} {profile.name} · {c.footer}</footer>
+
+  <button type="button" class="term-open" aria-label={c.term.open} aria-keyshortcuts="/" data-js hidden><span aria-hidden="true">&gt;_</span><span class="term-word" aria-hidden="true"> {c.term.button}</span></button>
+  <dialog class="term" aria-label={c.term.title} data-lenis-prevent>
+    <header><p>{c.term.title}</p><button type="button" class="btn ghost term-close">{c.term.close}</button></header>
+    <div class="term-log" role="log" tabindex="0" aria-label={c.term.title}></div>
+    <p class="term-chips">{c.term.chips.map((k) => <button type="button" class="btn ghost" data-cmd={k}>{k}</button>)}</p>
+    <form>
+      <span aria-hidden="true">&gt;</span>
+      <input type="text" aria-label={c.term.input} placeholder={c.term.input} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="300" />
+      <button type="submit" class="btn">{c.term.run}</button>
+    </form>
+  </dialog>
+  <script type="application/json" id="ui-copy" set:html={uiCopy} />
 
   <script>
     import '../scripts/motion';
     import '../scripts/theme';
     import '../scripts/inventory';
+    import '../scripts/navigation';
+    import '../scripts/race';
+    import '../scripts/flow';
+    import '../scripts/fit';
+    import '../scripts/contact';
+    import '../scripts/terminal';
   </script>
 </Base>

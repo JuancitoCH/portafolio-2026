@@ -84,6 +84,9 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
     }
   };
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => applyTheme(), onRefresh: () => applyTheme() });
+  // Tools that open or grow (files, results, logs) move everything below them.
+  const onLayout = () => ScrollTrigger.refresh();
+  document.addEventListener('layout:change', onLayout);
   const onThemeChange = () => applyTheme(true);
   document.addEventListener('themechange', onThemeChange);
 
@@ -113,7 +116,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
   gsap.set(part('.pulse'), { autoAlpha: 0 });
   gsap.set(part('.node'), { autoAlpha: 0, scale: 0.8, transformOrigin: '50% 50%' });
   gsap
-    .timeline({ scrollTrigger: { trigger: cloud, start: 'top 92%', end: 'top 45%', scrub: 0.3 } })
+    .timeline({ scrollTrigger: { trigger: cloud, start: 'top bottom', end: 'top 82%', scrub: 0.3 } })
     .to(part('.node'), { autoAlpha: 1, scale: 1, stagger: 0.12, duration: 0.3 })
     .to(part('.wire'), { drawSVG: '100%', stagger: 0.12, ease: 'none', duration: 0.4 }, 0.2)
     .to(part('.pulse'), { autoAlpha: 1, duration: 0.2 });
@@ -162,6 +165,7 @@ mm.add('(prefers-reduced-motion: no-preference)', () => {
 
   return () => {
     stopLantern();
+    document.removeEventListener('layout:change', onLayout);
     document.removeEventListener('themechange', onThemeChange);
     world?.destroy();
     sigil?.destroy();

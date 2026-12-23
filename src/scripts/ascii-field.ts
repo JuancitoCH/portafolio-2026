@@ -203,6 +203,22 @@ export function createAsciiField(canvas: HTMLCanvasElement, state: FieldState) {
       }
     }
 
+    // A shooting star now and then. Its path comes from the clock, so it needs no state.
+    if (!light) {
+      const SPAN = 9;
+      const k = Math.floor(time / SPAN);
+      const age = time - k * SPAN;
+      if (age < 1.1) {
+        const headX = Math.floor(cols * (0.15 + 0.6 * hash(k, 7)) + age * 34);
+        const headY = Math.floor(rows * (0.06 + 0.2 * hash(k, 13)) + age * 8);
+        for (let s = 0; s < 9; s++) {
+          const sx = headX - s;
+          const sy = headY - Math.round(s * 0.24);
+          if (((sy + 1) * ch) / H < ridgeAt((((sx + 0.5) * cw) / W) * zoom, time, base) - 0.03) push(sx, sy, Math.max(1, STEPS - 1 - s), 2, s === 0 ? 6 : s < 4 ? 4 : 1);
+        }
+      }
+    }
+
     // Lit stars: a cyan core and halo, a flash right after the tap, and thin lines joining them in lit order.
     if (!light && lit.size) {
       const pts = [...lit.values()];

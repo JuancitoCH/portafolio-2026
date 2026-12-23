@@ -35,6 +35,22 @@ export const stackBasic: readonly string[] = ['Rust'];
 
 export const stack = Object.values(stackGroups).flat();
 
+/** Where each tool was used, as stated in the CV and in the public repos. Tools missing here are only listed as skills. */
+const usedIn: Record<string, readonly string[]> = {
+  'TechBite / Savvy': [
+    'TypeScript', 'Node.js', 'Python', 'React', 'REST', 'AWS', 'Lambda', 'API Gateway', 'DynamoDB', 'EventBridge', 'SQS', 'SNS', 'S3', 'EC2', 'CloudFormation',
+    'Docker', 'Linux', 'PostgreSQL', 'MongoDB', 'Microservices', 'Event-driven', 'Serverless', 'DDD', 'Clean Architecture', 'Claude Code', 'Cursor',
+    'Augment', 'Spec-driven development', 'Context engineering', 'Zoho CRM', 'NetSuite', 'Figma',
+  ],
+  'Greenie Web': ['Node.js', 'React'],
+  Freelance: ['MongoDB', 'Express', 'React', 'Node.js'],
+  Cartera: ['TypeScript', 'Vite'],
+  'Ecommerce API': ['TypeScript', 'Node.js', 'Express', 'Prisma', 'MongoDB'],
+  translator_rust_window: ['Rust'],
+};
+export const evidence: Record<string, string[]> = {};
+for (const [place, tools] of Object.entries(usedIn)) for (const tool of tools) (evidence[tool] ??= []).push(place);
+
 export const wires = [
   'M200 100 H300',
   'M460 100 H600 V182',
