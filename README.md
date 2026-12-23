@@ -9,7 +9,8 @@ Personal site of a backend and applied AI engineer: a night world drawn in text 
 - **Paste a job offer** and see which of its technologies are in my CV, where I used them, and which are not there. The text never leaves the browser.
 - **Send an event** through the AWS diagram and make Lambda fail to see what the queue does.
 - **Race** the manual process (3 minutes per record) against the automated one (5 seconds) in real time.
-- Press `/` to open the **terminal**, light up the stars, or tap the moon to bring the day.
+- Press `/` to open the **terminal**: pick a command with the arrows, or ask in your own words ("do you use Rust?", "¿hablás inglés?"). It is a search over the CV, not an AI, and it says when something is not there.
+- Light up the stars, or tap the moon to bring the day.
 
 ## How it is built
 

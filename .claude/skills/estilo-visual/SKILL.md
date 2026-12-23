@@ -21,7 +21,7 @@ Direction: the page is a night drawn only in text characters; the visitor carrie
 - `theme.ts`: `getTheme/setTheme/toggleTheme`, persists to `localStorage('theme')`, emits `themechange`. The inline head script in `Base.astro` applies it before paint and is allowed by hash in the CSP; change that script and the hash updates by itself.
 - `sigil.ts` + `inventory.ts`: rune circle for the stack (one ring per group, one arc per tool, 55 tools from the CV). Awakened state lives in `inventory.ts`; events `runes:toggle`, `runes:hover`, `runes:request`.
 - `lantern.ts`: fine pointers only.
-- Tools a visitor can use: `fit.ts` (job offer vs CV, wakes the matching runes), `flow.ts` (AWS event simulator), `race.ts` (3 min vs 5 s in real time), `terminal.ts` (`/` opens it). Pure logic lives in `src/lib/` with tests. They never claim more than the CV and say so when something is a simulation.
+- Tools a visitor can use: `fit.ts` (job offer vs CV, wakes the matching runes), `flow.ts` (AWS event simulator), `race.ts` (3 min vs 5 s in real time), `terminal.ts` (`/` opens it with the command list; command names are English in both languages, Spanish words work as aliases; questions go through `src/lib/ask.ts`). A question that fails goes to `tests/ask.test.ts` first, then to the pattern. Pure logic lives in `src/lib/` with tests. They never claim more than the CV and say so when something is a simulation.
 - `--spark` (cyan) marks what the visitor switched on; `--alarm` only marks a failure in the simulator. Amber stays the accent.
 - Anything that changes the page height must emit `layout:change` so pinned sections are measured again.
 
