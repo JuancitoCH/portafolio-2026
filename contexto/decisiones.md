@@ -1,5 +1,15 @@
 # Decisiones de diseño
 
+## 2026-12-23 · De mirar a usar
+El sitio se veía bien, pero casi todo era para mirar. Se sumaron herramientas que un reclutador o tech lead puede usar para comprobar cosas:
+- Comparador de ofertas: coincidencia de nombres contra el CV, en el navegador, sin IA. Muestra también lo que NO está en el CV y no da un porcentaje de "encaje", porque no mide años ni nivel.
+- Simulador del diagrama de AWS, con fallo y reintento. Se rotula como simulación.
+- Carrera en tiempo real: 3 minutos contra 5 segundos, los números del CV.
+- Terminal que responde con el contenido de la propia página.
+- Archivos de contexto reales, leídos al compilar.
+
+Lo que sigue es el concepto original (papel y tinta), reemplazado por el mundo nocturno en caracteres; ver el skill `estilo-visual`.
+
 ## Concepto
 La página arranca **en blanco** (papel). Al deslizar, un trazo de tinta se dibuja solo, aparece el nombre y el fondo pasa de papel a tinta capítulo a capítulo. Cada capítulo es una pieza de la experiencia en TechBite / Savvy.
 

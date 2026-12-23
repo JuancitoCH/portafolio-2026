@@ -13,10 +13,13 @@ Sitio personal, bilingüe (ES en `/`, EN en `/en/`). Objetivo: mostrar experienc
 ## Cómo trabajamos (contexto en carpetas, no en prompts)
 - `contexto/` — fuente de verdad del contenido: CVs, portafolio 2022, decisiones de diseño. Leer antes de escribir copy. No inventar logros: todo número sale de `contexto/cv-*.md`.
 - `.claude/skills/` — skills del proyecto. `estilo-visual` define paleta, tipografía y reglas de movimiento.
-- `src/data/cv.ts` — datos del sitio extraídos de `contexto/`.
+- `src/data/cv.ts` — datos del sitio extraídos de `contexto/`, incluido dónde se usó cada herramienta (`evidence`).
+- `src/lib/` — lógica pura de las herramientas interactivas (comparador, simulador, terminal), con pruebas en `tests/` (`npm test`).
+- El sitio muestra esta sección y las reglas del skill `estilo-visual` tal cual están (se leen al compilar): si cambia un título, el build avisa.
 
 ## Reglas
-- Las animaciones de scroll viven en `src/scripts/motion.ts`, dentro de `gsap.matchMedia`; con `prefers-reduced-motion` el contenido debe verse completo y estático. Los canvas y el tema tienen su propio script (`ascii-field`, `horizon`, `sigil`, `inventory`, `theme`).
+- Las animaciones de scroll viven en `src/scripts/motion.ts`, dentro de `gsap.matchMedia`; con `prefers-reduced-motion` el contenido debe verse completo y estático. Los canvas y el tema tienen su propio script (`ascii-field`, `horizon`, `sigil`, `inventory`, `theme`), igual que cada herramienta interactiva (`race`, `flow`, `fit`, `terminal`, `navigation`, `contact`).
+- Lo que necesita JS sale con `hidden data-js` y `ui.ts` lo muestra. El texto que escribe el visitante nunca se convierte en HTML ni sale del navegador.
 - CSP como `<meta>` en `src/layouts/Base.astro`: un origen externo o script inline nuevo exige cambiarla a propósito.
 - El estado inicial "oculto" lo pone JS, nunca CSS (si JS falla, el contenido se ve).
 - Accesibilidad: un solo `h1`, contraste AA, SVG decorativos con `aria-hidden`.

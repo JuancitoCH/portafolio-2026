@@ -1,43 +1,43 @@
-# Astro Starter Kit: Minimal
+# Juan Ignacio Saleme · Portfolio 2026
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Personal site of a backend and applied AI engineer: a night world drawn in text characters, in Spanish and English.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+**Live:** [español](https://juancitoch.github.io/portafolio-2026/) · [English](https://juancitoch.github.io/portafolio-2026/en/)
 
-## 🚀 Project Structure
+## Things to try
 
-Inside of your Astro project, you'll see the following folders and files:
+- **Paste a job offer** and see which of its technologies are in my CV, where I used them, and which are not there. The text never leaves the browser.
+- **Send an event** through the AWS diagram and make Lambda fail to see what the queue does.
+- **Race** the manual process (3 minutes per record) against the automated one (5 seconds) in real time.
+- Press `/` to open the **terminal**, light up the stars, or tap the moon to bring the day.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## How it is built
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+- [Astro](https://astro.build) static site, with no UI framework. GSAP and Lenis for motion, plain canvas for the character world.
+- Deterministic logic in `src/lib/`, tested with Node's own test runner.
+- Content Security Policy with a hashed inline script. No trackers, no external requests.
+- Complete and static with `prefers-reduced-motion`. The content is readable without JavaScript.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Working with AI
 
-Any static assets, like images, can be placed in the `public/` directory.
+The context lives in folders, not in prompts:
 
-## 🧞 Commands
+| Path | What it holds |
+| --- | --- |
+| `CLAUDE.md`, `AGENTS.md` | Project rules for the agents |
+| `.claude/skills/estilo-visual/` | Visual style and motion rules |
+| `contexto/` | Source of truth for the content and design decisions |
+| `PRODUCT.md` | Who the site is for and what it must achieve |
 
-All commands are run from the root of the project, from a terminal:
+The site shows excerpts of those files, read at build time.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Commands
 
-## 👀 Want to learn more?
+Requires Node 22.23 or later.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Command | Action |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Local server at `localhost:4321/portafolio-2026/` |
+| `npm test` | Run the tests |
+| `npm run build` | Build to `dist/` |
